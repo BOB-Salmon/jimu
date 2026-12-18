@@ -30,7 +30,7 @@
 
 | 要件 | 対応 |
 |---|---|
-| 待ち受け | `HOST`・`PORT` を読む(既定 127.0.0.1:8005) |
+| 待ち受け | `HOST`・`PORT` を読む(既定 127.0.0.1:8006) |
 | サブパス | **strip** で動く。画面からの API 呼び出しは相対 URL(`api/...`)なので `/nyusha/` 配下で解決される。keep で届いても `BASE_PATH` を剥がして処理する |
 | HTTPS の後ろ | `X-Forwarded-Proto: https` のときだけ Cookie に `Secure` を付ける。書き込み系 API は Origin を `X-Forwarded-Proto`+`Host` と照合(CSRF 対策) |
 | Cookie | 名前は `nyusha_sid`(受講者)・`nyusha_teacher`(講師)、`Path=/nyusha/`、`HttpOnly`、`SameSite=Lax` |
@@ -51,7 +51,7 @@
 ```bash
 npm ci
 DB_ENGINE=none BASE_PATH=/nyusha TEACHER_PASSWORD=teacher-pass-1 SESSION_SECRET=$(openssl rand -hex 32) npm start
-# → http://127.0.0.1:8005/  (nginx の strip と同じく / で受ける)
+# → http://127.0.0.1:8006/  (nginx の strip と同じく / で受ける)
 npm test
 ```
 

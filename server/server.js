@@ -9,7 +9,7 @@ const {open} = require('./store');
 
 /* ---------- 設定 ---------- */
 const HOST = process.env.HOST || '127.0.0.1';
-const PORT = Number(process.env.PORT || 8005);
+const PORT = Number(process.env.PORT || 8006);
 const BASE_PATH = (process.env.BASE_PATH || '').replace(/\/+$/, '');      // 例: /nyusha
 const APP = BASE_PATH.replace(/^\//, '') || 'app';
 const SESSION_SECRET = process.env.SESSION_SECRET || '';

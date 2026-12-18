@@ -7,7 +7,7 @@ VPS(AlmaLinux 10、CCNAVI ほかと同居)に `nyusha` を設置する手順。�
 | 公開URL | `https://<VPS_IP>/nyusha/` |
 | 配置先 | `/var/www/nyusha`(root 所有。書き込めるのは `.env` の `WRITABLE_DIRS` だけ) |
 | 実行ユーザー / サービス | `nyusha`(ログイン不可)/ `nyusha.service` |
-| 内部ポート | `127.0.0.1:8005` |
+| 内部ポート | `127.0.0.1:8006` |
 | 設定 | `/var/www/nyusha/.env`(root:nyusha 0640) |
 | nginx | `/etc/nginx/conf.d/nyusha.locations`(setup.sh / update.sh が置く) |
 
@@ -15,11 +15,11 @@ VPS(AlmaLinux 10、CCNAVI ほかと同居)に `nyusha` を設置する手順。�
 
 ```bash
 free -m                                   # 空きメモリ(MemoryMax は 512M)
-ss -ltnp | grep :8005                   # 何も出ない
+ss -ltnp | grep :8006                   # 何も出ない
 nginx -T 2>/dev/null | grep 'conf.d/\*.locations'   # include がある
 ```
 
-- [ ] deploy-standard のポート台帳に `nyusha` と `8005` を記入した
+- [ ] deploy-standard のポート台帳に `nyusha` と `8006` を記入した
 
 ## 2. リポジトリを置く(Deploy Key)
 
@@ -47,7 +47,7 @@ sudo bash /var/www/nyusha/deploy/setup.sh     # 2 回目で最後まで進む
 
 | 項目 | 値 |
 |---|---|
-| `PORT` | `8005` |
+| `PORT` | `8006` |
 | `DB_ENGINE` | `postgresql`(推奨)。DB を使わない場合は `none` にして DB_* の行を消し、`WRITABLE_DIRS=data` にする。**mysql には対応していない** |
 | `DB_PASSWORD` | `openssl rand -hex 24` の結果 |
 | `TEACHER_PASSWORD` | 講師画面のパスワード(10 文字以上)。講師にだけ伝える |
