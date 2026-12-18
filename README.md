@@ -1,6 +1,6 @@
 # nyusha — 入社前研修 2027(事務職コース)
 
-2027年4月入社の事務職向け入社前eラーニング。社内 VPS の同居アプリ規格(deploy-standard)に沿って載せる。
+2027年4月入社の事務職向け入社前eラーニング。社内 VPS の同居アプリ規格(deploy-standard)に沿って載せる。配置は GitHub からの clone ではなく、配布ファイル `nyusha.tar.gz`(`.git` 入り)を `/var/www/nyusha` に直接展開する。
 
 - 受講者: `https://<VPS_IP>/nyusha/`
 - 講師画面: `https://<VPS_IP>/nyusha/#teacher`

@@ -21,16 +21,20 @@ nginx -T 2>/dev/null | grep 'conf.d/\*.locations'   # include がある
 
 - [ ] deploy-standard のポート台帳に `nyusha` と `8006` を記入した
 
-## 2. リポジトリを置く(Deploy Key)
+## 2. リポジトリを置く(直接配置)
 
-Deploy Key は 1 リポジトリに 1 つ。アプリ専用の鍵を作る。
+GitHub からの clone ではなく、配布ファイル `nyusha.tar.gz`(変更履歴 `.git` 入り。`node_modules`・`.env` は含まない)を直接置く。
+`.git` が入っているので、update.sh(`--no-pull`)とロールバックの手順はそのまま使える。
 
 ```bash
-sudo ssh-keygen -t ed25519 -N '' -C 'nyusha-deploy' -f /root/.ssh/nyusha_deploy
-sudo cat /root/.ssh/nyusha_deploy.pub      # GitHub の Settings → Deploy keys に登録(Allow write access は付けない)
-sudo GIT_SSH_COMMAND='ssh -i /root/.ssh/nyusha_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new' \
-  git clone git@github.com:BOB-Salmon/nyusha.git /var/www/nyusha
-sudo git -C /var/www/nyusha config core.sshCommand 'ssh -i /root/.ssh/nyusha_deploy -o IdentitiesOnly=yes'
+# 手元の PC から(WinSCP などで /root/ に置いてもよい)
+scp nyusha.tar.gz root@<VPS_IP>:/root/
+
+# サーバーで
+sudo mkdir -p /var/www/nyusha
+sudo tar -xzf /root/nyusha.tar.gz -C /var/www/nyusha
+ls -a /var/www/nyusha                     # .git deploy package.json public server … が並ぶ
+sudo git -C /var/www/nyusha log --oneline -1
 ```
 
 ## 3. 初回セットアップ
@@ -114,11 +118,15 @@ DB_ENGINE=none のときは `/var/www/nyusha/data/learners/` の JSON ファイ�
 
 ## 6. 更新
 
+新しい `nyusha.tar.gz` を受け取ったら、上書きで展開してから `--no-pull` で更新する(GitHub から pull しないため)。`.env` は配布ファイルに入っていないので上書きされない。
+
 ```bash
-sudo bash /var/www/nyusha/deploy/update.sh
+sudo cp -a /var/www/nyusha /root/nyusha_prev_$(date +%Y%m%d)      # 念のため今の版を控える(.env も入る)
+sudo tar -xzf /root/nyusha.tar.gz -C /var/www/nyusha
+sudo bash /var/www/nyusha/deploy/update.sh --no-pull
 ```
 
-git pull → app_build → 権限 → app_migrate → サービス定義の反映 → 再起動・起動確認 → nginx の location の反映。
+app_build → 権限 → app_migrate → サービス定義の反映 → 再起動・起動確認 → nginx の location の反映。
 
 ## 7. つまずきやすい点
 
@@ -133,14 +141,15 @@ git pull → app_build → 権限 → app_migrate → サービス定義の反�
 
 ## 8. ロールバック
 
-1 つ前のコミットに戻す(DB は戻らない。マイグレーションを含む更新なら先に DB を戻す):
+1 つ前の版に戻す(DB は戻らない):
 
 ```bash
 sudo git -C /var/www/nyusha log --oneline -5
-sudo git -C /var/www/nyusha checkout <戻したいコミット>
-sudo bash /var/www/nyusha/deploy/update.sh --no-pull                  # pull はせずに、ビルド以降をやり直す
-sudo git -C /var/www/nyusha checkout <ブランチ名>                      # 次の更新の前に戻しておく
+sudo git -C /var/www/nyusha checkout <戻したいコミット> -- .     # ファイルだけその版に戻す
+sudo bash /var/www/nyusha/deploy/update.sh --no-pull
 ```
+
+更新前に控えたフォルダ(`/root/nyusha_prev_日付`)から戻してもよい。
 
 止める(ほかのアプリには影響しない):
 
@@ -152,7 +161,7 @@ sudo systemctl disable --now nyusha
 完全に消す(元に戻せない):
 
 ```bash
-sudo rm -rf /var/www/nyusha /etc/systemd/system/nyusha.service /root/.ssh/nyusha_deploy*
+sudo rm -rf /var/www/nyusha /etc/systemd/system/nyusha.service
 sudo systemctl daemon-reload
 sudo userdel nyusha
 # PostgreSQL: sudo -u postgres psql -c "DROP DATABASE nyusha;" -c "DROP ROLE nyusha;"
