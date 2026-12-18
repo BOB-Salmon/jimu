@@ -40,6 +40,7 @@ test('画面を返し、サーバー用の印が付く', async () => {
   assert.match(html, /<meta name="app-server" content="1" data-enroll="1">/);
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
   assert.equal((await req('/nyusha/')).status, 200, 'keep で届いても動く');
+  assert.equal((await req('/', {method: 'HEAD'})).status, 200, 'curl -I(HEAD)でも 200');
 });
 
 test('参加コードが違うと登録できない', async () => {

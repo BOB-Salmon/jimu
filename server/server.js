@@ -132,10 +132,11 @@ async function handle(req, res) {
   if (BASE_PATH && (p === BASE_PATH || p.startsWith(BASE_PATH + '/'))) p = p.slice(BASE_PATH.length) || '/';
   const m = req.method;
 
-  if (m === 'GET' && (p === '/' || p === '/index.html')) {
+  // HEAD は GET と同じに扱う(curl -I などの確認用。本文は Node が送らない)
+  if ((m === 'GET' || m === 'HEAD') && (p === '/' || p === '/index.html')) {
     return send(res, 200, INDEX, 'text/html; charset=utf-8');
   }
-  if (m === 'GET' && p === '/healthz') {
+  if ((m === 'GET' || m === 'HEAD') && p === '/healthz') {
     try { await store.ping(); return send(res, 200, {ok: true}); } catch (e) { return fail(res, 503, 'storage'); }
   }
   if (!p.startsWith('/api/')) return send(res, 404, 'Not Found', 'text/plain; charset=utf-8');
