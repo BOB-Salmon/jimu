@@ -1,0 +1,16 @@
+{
+  "name": "nyusha",
+  "version": "1.0.0",
+  "private": true,
+  "description": "入社前研修 2027 事務職コース（受講者画面・講師画面・タイピング）",
+  "main": "server/server.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server/server.js",
+    "migrate": "node server/migrate.js",
+    "test": "node --test test/api.test.js"
+  },
+  "dependencies": {
+    "pg": "8.16.3"
+  }
+}

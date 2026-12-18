@@ -1,0 +1,28 @@
+# systemd のサービス定義。setup.sh / update.sh が __APP__・__PORT__ を置き換えて /etc/systemd/system/<app>.service に置く。
+# アプリごとに書き換えるのは ExecStart だけ(メモリが足りないときだけ MemoryMax も)。
+[Unit]
+Description=__APP__
+After=network.target postgresql.service mysqld.service
+
+[Service]
+User=__APP__
+Group=__APP__
+WorkingDirectory=/var/www/__APP__
+EnvironmentFile=/var/www/__APP__/.env
+# 127.0.0.1:__PORT__ で待ち受けるコマンドを絶対パスで書く。
+# --- 例: Python(gunicorn) ---
+# ExecStart=/var/www/__APP__/venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:__PORT__ --workers 2
+# --- 例: Node.js(待ち受け先は .env の HOST / PORT を読む) ---
+# ExecStart=/usr/bin/env node dist/server.js
+ExecStart=/usr/bin/env node server/server.js
+Restart=on-failure
+RestartSec=3
+# 同居アプリを巻き込まないためのメモリ上限(超えるとこのアプリだけが再起動される)。VPS は約 3.6GB
+MemoryMax=512M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
