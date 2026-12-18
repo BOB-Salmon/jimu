@@ -77,6 +77,22 @@ test('改ざんした Cookie は通らない', async () => {
   assert.equal((await req('/api/me', {cookie: ck})).status, 401);
 });
 
+// nginx と同じく Host をポート番号なしで送る(fetch は Host を変えられないので http.request を使う)
+function rawPost(p, headers, body) {
+  return new Promise((resolve, reject) => {
+    const data = JSON.stringify(body);
+    const r = require('node:http').request({host: '127.0.0.1', port: PORT, path: p, method: 'POST',
+      headers: {'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data), ...headers}}, res => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
+    r.on('error', reject); r.end(data);
+  });
+}
+test('ポート番号付き(:8443)の公開でも登録できる', async () => {
+  const h = {Host: '203.0.113.5', 'X-Forwarded-Proto': 'https'};
+  assert.equal(await rawPost('/api/register', {...h, Origin: 'https://203.0.113.5:8443'}, {name: '伊藤 葵', enroll: 'sakura2027'}), 201);
+  assert.equal(await rawPost('/api/register', {...h, Origin: 'https://evil.example:8443'}, {name: 'x', enroll: 'sakura2027'}), 403);
+  assert.equal(await rawPost('/api/register', {...h, Origin: 'http://203.0.113.5:8443'}, {name: 'x', enroll: 'sakura2027'}), 403, 'https で届いたのに http の画面からは受け付けない');
+});
+
 test('別サイトからの書き込みと、JSON 以外は拒否', async () => {
   assert.equal((await req('/api/register', {method: 'POST', body: {name: 'x', enroll: 'sakura2027'}, origin: 'https://evil.example'})).status, 403);
   const r = await fetch(BASE + '/api/register', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: '{"name":"x"}'});

@@ -99,12 +99,15 @@ function readJson(req) {
     req.on('error', reject);
   });
 }
-// 書き込み系のリクエストは、同じサイトの画面からだけ受け付ける（CSRF 対策）
+// 書き込み系のリクエストは、同じサイトの画面からだけ受け付ける(CSRF 対策)。
+// nginx は Host に $host(ポート番号なし)を渡すので、8443 などの番号付きで公開していても通るよう、ホスト名と https かどうかで比べる
+const hostOnly = h => String(h || '').split(',')[0].trim().toLowerCase().replace(/:\d+$/, '');
 function sameOrigin(req) {
   const origin = req.headers.origin;
-  if (!origin) return true;               // 同一オリジンの GET 以外で Origin が無いのは古いブラウザだけ。SameSite=Lax と Content-Type 検査で守る
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
-  return origin === `${isHttps(req) ? 'https' : 'http'}://${host}`;
+  if (!origin) return true;               // Origin を付けないのは古いブラウザだけ。SameSite=Lax と Content-Type 検査で守る
+  let o; try { o = new URL(origin); } catch (e) { return false; }
+  const host = hostOnly(req.headers['x-forwarded-host'] || req.headers.host);
+  return o.hostname.toLowerCase() === host && o.protocol === (isHttps(req) ? 'https:' : 'http:');
 }
 const ip = req => (req.headers['x-real-ip'] || req.socket.remoteAddress || '').toString();
 
