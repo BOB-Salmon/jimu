@@ -4,7 +4,7 @@ VPS(AlmaLinux 10、CCNAVI ほかと同居)に `nyusha` を設置する手順。�
 
 | 項目 | 値 |
 |---|---|
-| 公開URL | `https://<VPS_IP>/nyusha/`(講師画面は末尾に `#teacher`。サーバー内では nginx が https を 8443 番でまとめて受け、パスごとに振り分ける) |
+| 公開URL | `https://<VPS_IP>/nyusha/`(講師画面は末尾に `#teacher`。証明書は IP アドレス向けなので、ドメインではなく IP アドレスの URL で案内する) |
 | 配置先 | `/var/www/nyusha`(root 所有。書き込めるのは `.env` の `WRITABLE_DIRS` だけ) |
 | 実行ユーザー / サービス | `nyusha`(ログイン不可)/ `nyusha.service` |
 | 内部ポート | `127.0.0.1:8006` |
@@ -66,8 +66,8 @@ sudo bash /var/www/nyusha/deploy/setup.sh     # 2 回目で最後まで進む
 
 ```bash
 systemctl status nyusha --no-pager
-curl -kI https://localhost:8443/nyusha/       # 200
-curl -kI https://localhost:8443/             # CCNAVI が従来どおり
+curl -kI https://localhost/nyusha/            # 200
+curl -kI https://localhost/                  # CCNAVI が従来どおり
 ```
 
 - [ ] ブラウザで `https://<VPS_IP>/nyusha/` が崩れずに表示され、ログイン・保存ができる
