@@ -21,20 +21,28 @@ nginx -T 2>/dev/null | grep 'conf.d/\*.locations'   # include がある
 
 - [ ] deploy-standard のポート台帳に `jimu` と `8007` を記入した(8007 が使われていたら、空いている番号に読み替えて `.env` の `PORT` に書く)
 
-## 2. リポジトリを置く(直接配置)
+## 2. リポジトリを置く(GitHub から clone)
 
-GitHub からの clone ではなく、配布ファイル `jimu.tar.gz`(変更履歴 `.git` 入り。`node_modules`・`.env` は含まない)を直接置く。
-`.git` が入っているので、update.sh(`--no-pull`)とロールバックの手順はそのまま使える。
+リポジトリ: `https://github.com/BOB-Salmon/jimu`。`.env`・`node_modules` は入っていない(`.gitignore`)。
 
 ```bash
-# 手元の PC から(WinSCP などで /root/ に置いてもよい)
-scp jimu.tar.gz root@<VPS_IP>:/root/
-
-# サーバーで
-sudo mkdir -p /var/www/jimu
-sudo tar -xzf /root/jimu.tar.gz -C /var/www/jimu
-ls -a /var/www/jimu                     # .git deploy package.json public server … が並ぶ
+sudo git clone https://github.com/BOB-Salmon/jimu.git /var/www/jimu
 sudo git -C /var/www/jimu log --oneline -1
+```
+
+リポジトリを非公開にした場合は、サーバー用の読み取り専用の鍵(Deploy key)で clone する:
+
+```bash
+sudo ssh-keygen -t ed25519 -N "" -C "jimu-deploy" -f /root/.ssh/jimu_deploy
+sudo cat /root/.ssh/jimu_deploy.pub     # GitHub のリポジトリ → Settings → Deploy keys → Add(Allow write access は付けない)
+sudo tee -a /root/.ssh/config >/dev/null <<'CFG'
+Host github-jimu
+  HostName github.com
+  User git
+  IdentityFile /root/.ssh/jimu_deploy
+  IdentitiesOnly yes
+CFG
+sudo git clone git@github-jimu:BOB-Salmon/jimu.git /var/www/jimu
 ```
 
 ## 3. 初回セットアップ
@@ -118,15 +126,13 @@ DB_ENGINE=none のときは `/var/www/jimu/data/learners/` の JSON ファイル
 
 ## 6. 更新
 
-新しい `jimu.tar.gz` を受け取ったら、上書きで展開してから `--no-pull` で更新する(GitHub から pull しないため)。`.env` は配布ファイルに入っていないので上書きされない。
+GitHub に新しい版が入ったら、サーバーで update.sh を実行する(git pull から再起動・起動確認まで自動)。`.env` は git の管理外なので上書きされない。
 
 ```bash
-sudo cp -a /var/www/jimu /root/jimu_prev_$(date +%Y%m%d)      # 念のため今の版を控える(.env も入る)
-sudo tar -xzf /root/jimu.tar.gz -C /var/www/jimu
-sudo bash /var/www/jimu/deploy/update.sh --no-pull
+sudo bash /var/www/jimu/deploy/update.sh
 ```
 
-app_build → 権限 → app_migrate → サービス定義の反映 → 再起動・起動確認 → nginx の location の反映。
+git pull → app_build → 権限 → app_migrate → サービス定義の反映 → 再起動・起動確認 → nginx の location の反映。
 
 ## 7. つまずきやすい点
 

@@ -1,6 +1,6 @@
 # jimu — 新入社員研修(事務職コース)
 
-入社後の事務職向け研修eラーニング(研修時間 24 時間がゴール)。教材は入社前研修(nyusha)と同じで、デザインと進め方を入社後向けにした版。社内 VPS の同居アプリ規格(deploy-standard)に沿って載せる。配置は GitHub からの clone ではなく、配布ファイル `jimu.tar.gz`(`.git` 入り)を `/var/www/jimu` に直接展開する。
+入社後の事務職向け研修eラーニング(研修時間 24 時間がゴール)。教材は入社前研修(nyusha)と同じで、デザインと進め方を入社後向けにした版。社内 VPS の同居アプリ規格(deploy-standard)に沿って載せる。配置は GitHub(`BOB-Salmon/jimu`)から `/var/www/jimu` に git clone し、更新は `deploy/update.sh`(git pull から再起動まで)。
 
 - 受講者: `https://manabee.eightbit.co.jp/jimu/`
 - 講師画面: `https://manabee.eightbit.co.jp/jimu/#teacher`
