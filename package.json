@@ -1,8 +1,8 @@
 {
-  "name": "nyusha",
+  "name": "jimu",
   "version": "1.0.0",
   "private": true,
-  "description": "入社前研修 2027 事務職コース（受講者画面・講師画面・タイピング）",
+  "description": "新入社員研修 事務職コース（受講者画面・講師画面・タイピング）",
   "main": "server/server.js",
   "engines": { "node": ">=22" },
   "scripts": {

@@ -17,7 +17,7 @@ function pgStore() {
     max: 5
   });
   pool.on('error', e => console.error('[db] pool error:', e.message));
-  const row = r => r && {id: r.id, code: r.code, name: r.name, data: r.data, created: r.created_at.getTime(), updated: r.updated_at.getTime()};
+  const row = r => r && {id: r.id, code: r.code, name: r.name, data: r.data, feedback: r.feedback || {}, created: r.created_at.getTime(), updated: r.updated_at.getTime()};
   return {
     engine: 'postgresql',
     async migrate() {
@@ -29,6 +29,8 @@ function pgStore() {
         created_at timestamptz NOT NULL DEFAULT now(),
         updated_at timestamptz NOT NULL DEFAULT now()
       )`);
+      // 日報への講師コメント（日付 → {text, ok, at}）。受講者の data とは別に持ち、受講者の保存で上書きされないようにする
+      await pool.query(`ALTER TABLE learners ADD COLUMN IF NOT EXISTS feedback jsonb NOT NULL DEFAULT '{}'::jsonb`);
     },
     async create(l) {
       await pool.query('INSERT INTO learners (id, code, name, data) VALUES ($1, $2, $3, $4)', [l.id, l.code, l.name, l.data]);
@@ -41,6 +43,10 @@ function pgStore() {
       return row(r.rows[0]);
     },
     async list() { return (await pool.query('SELECT * FROM learners ORDER BY created_at')).rows.map(row); },
+    async setFeedback(id, date, v) {
+      const r = await pool.query('UPDATE learners SET feedback = feedback || jsonb_build_object($2::text, $3::jsonb) WHERE id = $1 RETURNING *', [id, date, JSON.stringify(v)]);
+      return row(r.rows[0]);
+    },
     async remove(id) { return (await pool.query('DELETE FROM learners WHERE id = $1', [id])).rowCount > 0; },
     async ping() { await pool.query('SELECT 1'); },
     async close() { await pool.end(); }
@@ -67,6 +73,7 @@ function fileStore() {
     async byCode(code) { return all().find(l => l.code === code) || null; },
     async save(id, name, data) { const l = await this.get(id); if (!l) return null; const r = {...l, name, data, updated: Date.now()}; write(r); return r; },
     async list() { return all().sort((a, b) => a.created - b.created); },
+    async setFeedback(id, date, v) { const l = await this.get(id); if (!l) return null; const r = {...l, feedback: {...(l.feedback || {}), [date]: v}}; write(r); return r; },
     async remove(id) { const l = await this.get(id); if (!l) return false; fs.unlinkSync(file(id)); return true; },
     async ping() { fs.mkdirSync(dir, {recursive: true}); fs.accessSync(dir, fs.constants.W_OK); },
     async close() {}

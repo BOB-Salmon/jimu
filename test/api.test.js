@@ -9,7 +9,7 @@ const path = require('node:path');
 
 const PORT = 18000 + Math.floor(Math.random() * 1000);
 const BASE = `http://127.0.0.1:${PORT}`;
-const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nyusha-test-'));
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jimu-test-'));
 let proc;
 
 function req(p, {method = 'GET', body, cookie, origin, proto} = {}) {
@@ -24,8 +24,8 @@ const cookieOf = r => (r.headers.getSetCookie() || []).map(c => c.split(';')[0])
 
 before(async () => {
   proc = spawn(process.execPath, [path.join(__dirname, '..', 'server', 'server.js')], {
-    env: {...process.env, HOST: '127.0.0.1', PORT: String(PORT), BASE_PATH: '/nyusha', DB_ENGINE: 'none', DATA_DIR: dataDir,
-      TEACHER_PASSWORD: 'teacher-pass-1', SESSION_SECRET: 'x'.repeat(40), ENROLL_CODE: 'sakura2027'},
+    env: {...process.env, HOST: '127.0.0.1', PORT: String(PORT), BASE_PATH: '/jimu', DB_ENGINE: 'none', DATA_DIR: dataDir,
+      TEACHER_PASSWORD: 'teacher-pass-1', SESSION_SECRET: 'x'.repeat(40), ENROLL_CODE: 'jimu2027'},
     stdio: ['ignore', 'pipe', 'pipe']
   });
   for (let i = 0; i < 50; i++) { try { if ((await fetch(BASE + '/healthz')).ok) return; } catch (e) {} await new Promise(r => setTimeout(r, 100)); }
@@ -39,7 +39,7 @@ test('画面を返し、サーバー用の印が付く', async () => {
   const html = await r.text();
   assert.match(html, /<meta name="app-server" content="1" data-enroll="1">/);
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
-  assert.equal((await req('/nyusha/')).status, 200, 'keep で届いても動く');
+  assert.equal((await req('/jimu/')).status, 200, 'keep で届いても動く');
   assert.equal((await req('/', {method: 'HEAD'})).status, 200, 'curl -I(HEAD)でも 200');
 });
 
@@ -49,10 +49,10 @@ test('参加コードが違うと登録できない', async () => {
 });
 
 test('登録 → 保存 → 読み出し → ログインコードで再ログイン', async () => {
-  const r = await req('/api/register', {method: 'POST', body: {name: '<b>山田 葵</b>', enroll: 'sakura2027', data: {read: {'basic-0': 1}}}, proto: 'https'});
+  const r = await req('/api/register', {method: 'POST', body: {name: '<b>山田 葵</b>', enroll: 'jimu2027', data: {read: {'basic-0': 1}}}, proto: 'https'});
   assert.equal(r.status, 201);
   const sc = r.headers.getSetCookie().join('\n');
-  assert.match(sc, /nyusha_sid=/); assert.match(sc, /Path=\/nyusha\//); assert.match(sc, /HttpOnly/); assert.match(sc, /Secure/); assert.match(sc, /SameSite=Lax/);
+  assert.match(sc, /jimu_sid=/); assert.match(sc, /Path=\/jimu\//); assert.match(sc, /HttpOnly/); assert.match(sc, /Secure/); assert.match(sc, /SameSite=Lax/);
   const {record} = await r.json();
   assert.doesNotMatch(record.name, /[<>]/);
   assert.match(record.code, /^[A-Z2-9]{5}-[A-Z2-9]{5}$/);
@@ -73,7 +73,7 @@ test('登録 → 保存 → 読み出し → ログインコードで再ログ�
 });
 
 test('改ざんした Cookie は通らない', async () => {
-  const r = await req('/api/register', {method: 'POST', body: {name: '鈴木 陽菜', enroll: 'sakura2027'}});
+  const r = await req('/api/register', {method: 'POST', body: {name: '鈴木 陽菜', enroll: 'jimu2027'}});
   const ck = cookieOf(r).replace(/.$/, c => c === 'A' ? 'B' : 'A');
   assert.equal((await req('/api/me', {cookie: ck})).status, 401);
 });
@@ -89,13 +89,13 @@ function rawPost(p, headers, body) {
 }
 test('ポート番号付き(:8443)の公開でも登録できる', async () => {
   const h = {Host: '203.0.113.5', 'X-Forwarded-Proto': 'https'};
-  assert.equal(await rawPost('/api/register', {...h, Origin: 'https://203.0.113.5:8443'}, {name: '伊藤 葵', enroll: 'sakura2027'}), 201);
-  assert.equal(await rawPost('/api/register', {...h, Origin: 'https://evil.example:8443'}, {name: 'x', enroll: 'sakura2027'}), 403);
-  assert.equal(await rawPost('/api/register', {...h, Origin: 'http://203.0.113.5:8443'}, {name: 'x', enroll: 'sakura2027'}), 403, 'https で届いたのに http の画面からは受け付けない');
+  assert.equal(await rawPost('/api/register', {...h, Origin: 'https://203.0.113.5:8443'}, {name: '伊藤 葵', enroll: 'jimu2027'}), 201);
+  assert.equal(await rawPost('/api/register', {...h, Origin: 'https://evil.example:8443'}, {name: 'x', enroll: 'jimu2027'}), 403);
+  assert.equal(await rawPost('/api/register', {...h, Origin: 'http://203.0.113.5:8443'}, {name: 'x', enroll: 'jimu2027'}), 403, 'https で届いたのに http の画面からは受け付けない');
 });
 
 test('別サイトからの書き込みと、JSON 以外は拒否', async () => {
-  assert.equal((await req('/api/register', {method: 'POST', body: {name: 'x', enroll: 'sakura2027'}, origin: 'https://evil.example'})).status, 403);
+  assert.equal((await req('/api/register', {method: 'POST', body: {name: 'x', enroll: 'jimu2027'}, origin: 'https://evil.example'})).status, 403);
   const r = await fetch(BASE + '/api/register', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: '{"name":"x"}'});
   assert.equal(r.status, 415);
 });
@@ -113,12 +113,41 @@ test('講師: パスワードなしでは一覧を見られず、ログイン後
   assert.equal(del.status, 200);
   assert.equal((await (await req('/api/teacher/learners', {cookie: ck})).json()).list.length, list.length - 1);
   // 受講者の Cookie では講師 API を使えない
-  const r = await req('/api/register', {method: 'POST', body: {name: '高橋 結衣', enroll: 'sakura2027'}});
+  const r = await req('/api/register', {method: 'POST', body: {name: '高橋 結衣', enroll: 'jimu2027'}});
   assert.equal((await req('/api/teacher/learners', {cookie: cookieOf(r)})).status, 401);
 });
 
 test('大きすぎるデータは拒否', async () => {
-  const r = await req('/api/register', {method: 'POST', body: {name: '大', enroll: 'sakura2027'}});
+  const r = await req('/api/register', {method: 'POST', body: {name: '大', enroll: 'jimu2027'}});
   const big = await req('/api/me', {method: 'PUT', cookie: cookieOf(r), body: {data: {x: 'a'.repeat(600 * 1024)}}});
   assert.equal(big.status, 413);
+});
+
+test('日報: 受講者が提出し、講師が確認・コメントすると受講者に届く(受講者の保存では消えない)', async () => {
+  const r = await req('/api/register', {method: 'POST', body: {name: '中村 千尋', enroll: 'jimu2027'}});
+  const lck = cookieOf(r); const {record} = await r.json();
+  const rep = {reports: {'2027-04-02': {at: 1, mins: 300, learned: '電話の取り次ぎ', hard: '', next: ''}}};
+  assert.equal((await req('/api/me', {method: 'PUT', cookie: lck, body: {data: {...rep, feedback: {'2027-04-02': {text: '自作自演', ok: true}}}}})).status, 200);
+  const me0 = (await (await req('/api/me', {cookie: lck})).json()).record;
+  assert.deepEqual(me0.feedback, {}, '受講者は講師コメントを書けない');
+  assert.equal(me0.reports['2027-04-02'].learned, '電話の取り次ぎ');
+
+  const fbUrl = '/api/teacher/learners/' + record.id + '/feedback';
+  assert.equal((await req(fbUrl, {method: 'PUT', cookie: lck, body: {date: '2027-04-02', text: 'x'}})).status, 401, '受講者の Cookie では返信できない');
+  const tck = cookieOf(await req('/api/teacher/login', {method: 'POST', body: {password: 'teacher-pass-1'}}));
+  assert.equal((await req(fbUrl, {method: 'PUT', cookie: tck, body: {date: '4/2', text: 'x'}})).status, 400);
+  const put = await req(fbUrl, {method: 'PUT', cookie: tck, body: {date: '2027-04-02', text: 'よくできました', ok: true}});
+  assert.equal(put.status, 200);
+  assert.equal((await put.json()).feedback['2027-04-02'].text, 'よくできました');
+  assert.equal((await req(fbUrl, {method: 'PUT', cookie: tck, body: {date: '2027-04-03', text: '', ok: true}})).status, 200);
+
+  // 受講者がそのあと保存しても、コメントは残る
+  assert.equal((await req('/api/me', {method: 'PUT', cookie: lck, body: {data: rep}})).status, 200);
+  const me1 = (await (await req('/api/me', {cookie: lck})).json()).record;
+  assert.equal(me1.feedback['2027-04-02'].text, 'よくできました');
+  assert.equal(me1.feedback['2027-04-02'].ok, true);
+  assert.equal(me1.feedback['2027-04-03'].ok, true);
+  const list = (await (await req('/api/teacher/learners', {cookie: tck})).json()).list;
+  assert.equal(list.find(l => l.id === record.id).feedback['2027-04-02'].text, 'よくできました');
+  assert.equal((await req('/api/teacher/learners/00000000-0000-0000-0000-000000000000/feedback', {method: 'PUT', cookie: tck, body: {date: '2027-04-02', text: 'x'}})).status, 404);
 });

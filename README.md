@@ -1,12 +1,15 @@
-# nyusha — 入社前研修 2027(事務職コース)
+# jimu — 新入社員研修(事務職コース)
 
-2027年4月入社の事務職向け入社前eラーニング。社内 VPS の同居アプリ規格(deploy-standard)に沿って載せる。配置は GitHub からの clone ではなく、配布ファイル `nyusha.tar.gz`(`.git` 入り)を `/var/www/nyusha` に直接展開する。
+入社後の事務職向け研修eラーニング(研修時間 24 時間がゴール)。教材は入社前研修(nyusha)と同じで、デザインと進め方を入社後向けにした版。社内 VPS の同居アプリ規格(deploy-standard)に沿って載せる。配置は GitHub からの clone ではなく、配布ファイル `jimu.tar.gz`(`.git` 入り)を `/var/www/jimu` に直接展開する。
 
-- 受講者: `https://<VPS_IP>/nyusha/`
-- 講師画面: `https://<VPS_IP>/nyusha/#teacher`
+- 受講者: `https://manabee.eightbit.co.jp/jimu/`
+- 講師画面: `https://manabee.eightbit.co.jp/jimu/#teacher`
 - 設置・更新の手順: [deploy/RUNBOOK.md](deploy/RUNBOOK.md)
 
 ## できること
+
+- 研修時間 24 時間のゴールと分野ごとの目安時間(24 マスのリング、目安と実績のバー)。操作がある間だけ 30 秒ごとに数え、3 分操作がなければ止まる
+- 日報: その日の研修時間・読んだ教材・テスト結果を自動で集計し、「学んだこと」「わからなかったこと・質問」「明日やること」を書いて提出。講師は講師画面で日付ごとに一覧し、確認済みにしてコメントを返せる(受講者の日報画面とホームに届く)
 
 - 9 分野の教材と確認テスト(80 点で修了)、やってみよう(Excel ミニシート・優先順位・あやしいメール)
 - タイピング練習(ビジネスフレーズ/数字・英字・記号、1 分間、苦手キー分析)
@@ -20,7 +23,7 @@
 | `public/index.html` | 画面(HTML・CSS・JS を 1 ファイルに収めたもの)。サーバーから配信されたときだけ、保存先がサーバーになる |
 | `server/server.js` | Node.js 22 の HTTP サーバー(フレームワークなし)。`HOST`/`PORT` で待ち受け、strip 方式で `/` から受ける |
 | `server/store.js` | 保存先。`DB_ENGINE=postgresql`(推奨)または `none`(`data/learners/*.json`) |
-| `server/migrate.js` | テーブル作成(`deploy/hooks.sh` の `app_migrate` から実行) |
+| `server/migrate.js` | テーブル作成と列の追加(講師コメント用の `feedback` 列)。何度実行してもよい(`deploy/hooks.sh` の `app_migrate` から実行) |
 | `deploy/` | deploy-standard のひな形。`lib.sh`・`setup.sh`・`update.sh`・`run.sh` は規格のまま変更していない |
 | `test/` | `npm test`(API の自動テスト。DB_ENGINE=none で一時ディレクトリに保存) |
 
@@ -30,10 +33,10 @@
 
 | 要件 | 対応 |
 |---|---|
-| 待ち受け | `HOST`・`PORT` を読む(既定 127.0.0.1:8006) |
-| サブパス | **strip** で動く。画面からの API 呼び出しは相対 URL(`api/...`)なので `/nyusha/` 配下で解決される。keep で届いても `BASE_PATH` を剥がして処理する |
+| 待ち受け | `HOST`・`PORT` を読む(既定 127.0.0.1:8007) |
+| サブパス | **strip** で動く。画面からの API 呼び出しは相対 URL(`api/...`)なので `/jimu/` 配下で解決される。keep で届いても `BASE_PATH` を剥がして処理する |
 | HTTPS の後ろ | `X-Forwarded-Proto: https` のときだけ Cookie に `Secure` を付ける。書き込み系 API は Origin を `X-Forwarded-Proto`+`Host` と照合(CSRF 対策) |
-| Cookie | 名前は `nyusha_sid`(受講者)・`nyusha_teacher`(講師)、`Path=/nyusha/`、`HttpOnly`、`SameSite=Lax` |
+| Cookie | 名前は `jimu_sid`(受講者)・`jimu_teacher`(講師)、`Path=/jimu/`、`HttpOnly`、`SameSite=Lax` |
 | 設定 | 秘密の値は `.env`(`TEACHER_PASSWORD`・`SESSION_SECRET`・`ENROLL_CODE`・`DB_*`)。リポジトリには書かない |
 | 書き込み先 | postgresql のときは無し。none のときは `data/` だけ(`WRITABLE_DIRS=data`) |
 | ビルド | `npm ci --omit=dev`(Node.js 22)。ビルド工程は無い |
@@ -50,8 +53,8 @@
 
 ```bash
 npm ci
-DB_ENGINE=none BASE_PATH=/nyusha TEACHER_PASSWORD=teacher-pass-1 SESSION_SECRET=$(openssl rand -hex 32) npm start
-# → http://127.0.0.1:8006/  (nginx の strip と同じく / で受ける)
+DB_ENGINE=none BASE_PATH=/jimu TEACHER_PASSWORD=teacher-pass-1 SESSION_SECRET=$(openssl rand -hex 32) npm start
+# → http://127.0.0.1:8007/  (nginx の strip と同じく / で受ける)
 npm test
 ```
 

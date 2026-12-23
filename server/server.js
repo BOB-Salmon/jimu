@@ -1,5 +1,5 @@
 'use strict';
-// 入社前研修アプリのサーバー（Node.js 22、外部フレームワークなし）。
+// 新入社員研修アプリのサーバー（Node.js 22、外部フレームワークなし）。
 // nginx が /<app> を剥がして転送する strip 方式で動く。設定はすべて環境変数（/var/www/<app>/.env）から読む。
 const http = require('node:http');
 const fs = require('node:fs');
@@ -9,8 +9,8 @@ const {open} = require('./store');
 
 /* ---------- 設定 ---------- */
 const HOST = process.env.HOST || '127.0.0.1';
-const PORT = Number(process.env.PORT || 8006);
-const BASE_PATH = (process.env.BASE_PATH || '').replace(/\/+$/, '');      // 例: /nyusha
+const PORT = Number(process.env.PORT || 8007);
+const BASE_PATH = (process.env.BASE_PATH || '').replace(/\/+$/, '');      // 例: /jimu
 const APP = BASE_PATH.replace(/^\//, '') || 'app';
 const SESSION_SECRET = process.env.SESSION_SECRET || '';
 const TEACHER_PASSWORD = process.env.TEACHER_PASSWORD || '';
@@ -115,11 +115,11 @@ const ip = req => (req.headers['x-real-ip'] || req.socket.remoteAddress || '').t
 const cleanName = n => String(n || '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 20);
 function publicRecord(l) {
   // 画面側の受講者データ（data）に、サーバーが管理する id・code・name・updated を上書きして返す
-  return {...(l.data || {}), id: l.id, code: l.code, name: l.name, created: l.created, updated: l.updated};
+  return {...(l.data || {}), id: l.id, code: l.code, name: l.name, feedback: l.feedback || {}, created: l.created, updated: l.updated};
 }
 function cleanData(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
-  const {id, code, name, created, updated, ...rest} = d;   // サーバー管理の項目は受け取らない
+  const {id, code, name, created, updated, feedback, ...rest} = d;   // サーバー管理の項目（講師コメント含む）は受け取らない
   return rest;
 }
 
@@ -211,6 +211,16 @@ async function handle(req, res) {
       const done = await store.remove(mm[1]);
       if (done) console.log(`[teacher] deleted learner ${mm[1]}`);
       return done ? send(res, 200, {ok: true}) : fail(res, 404, '見つかりません');
+    }
+    // 日報への講師の確認・コメント
+    const fm = p.match(/^\/api\/teacher\/learners\/([0-9a-f-]{36})\/feedback$/);
+    if (fm && m === 'PUT') {
+      const b = await readJson(req);
+      const date = String(b.date || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(res, 400, '日付の形式が正しくありません');
+      const text = String(b.text || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim().slice(0, 1000);
+      const l = await store.setFeedback(fm[1], date, {text, ok: b.ok !== false, at: Date.now()});
+      return l ? send(res, 200, {ok: true, feedback: l.feedback}) : fail(res, 404, '見つかりません');
     }
   }
   return fail(res, 404, 'Not Found');
