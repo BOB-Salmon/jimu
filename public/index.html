@@ -2835,32 +2835,21 @@ const TASK_IC = {
   cert: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M9 13.5 8 21l4-2 4 2-1-7.5"/></svg>'
 };
 const taskIcon = k => TASK_IC[k] || (k === 'rep' ? icon('office') : icon(k));
-function dayBlock(r, sel) {
-  const cur = curDay(r), di = sel ?? cur, ds = dayDates(r), date = ds[di];
+function dayBlock(r) {
+  const di = curDay(r), date = dayDates(r)[di];
   const tasks = dayTasks(r, di), done = tasks.filter(t => t.done).length;
-  const mins = date ? (r.days[date] || 0) : 0, goal = CONFIG.DAY_HOURS * 60;
-  const next = tasks.find(t => !t.done);
-  return `<div class="dayplan" id="dayplan">
-    <div class="dtabs" role="tablist">${DAYPLAN.map((d, i) => { const all = dayTasks(r, i).every(t => t.done);
-      return `<button type="button" role="tab" class="dtab ${i === di ? 'on' : ''}" data-day="${i}" aria-selected="${i === di}"><b>${i + 1}日目${i === cur ? '<em>今日</em>' : ''}</b><small>${all ? '✓ 完了' : esc(d.title)}</small></button>`; }).join('')}</div>
-    <div class="dhead">
-      <div><h2>${di + 1}日目のタスク <small>${esc(DAYPLAN[di].title)}</small></h2>
-        <p class="muted">${date ? `${date.replace(/-/g, '/')}　・　` : ''}${done} / ${tasks.length} 完了${done === tasks.length ? '　・　全部終わりました（+50 XP）' : '　・　全部終えると +50 XP'}</p></div>
-      <div class="dtime"><span>${di === cur ? '今日' : 'この日'}の研修時間</span><b class="num">${fmtH(mins)}</b><small>/ ${CONFIG.DAY_HOURS} 時間</small>
-        <div class="dbar"><i style="width:${Math.min(100, mins / goal * 100).toFixed(1)}%"></i></div></div>
-    </div>
-    <div class="dbar2"><i style="width:${(done / tasks.length * 100).toFixed(1)}%"></i></div>
-    <ol class="tasks">${tasks.map(t => `<li class="${t.done ? 'done' : ''} ${t === next ? 'next' : ''}"><a href="${t.href}" ${t.sec !== undefined ? `data-sec="${t.sec}"` : ''}>
-      <span class="tck">${t.done ? '✓' : ''}</span><span class="cic">${taskIcon(t.ic)}</span>
-      <span class="tt"><b>${esc(t.t)}</b><small>${esc(t.sub)}</small></span>
-      <span class="tmin">目安 ${t.min >= 60 ? Math.floor(t.min / 60) + '時間' + (t.min % 60 ? t.min % 60 + '分' : '') : t.min + '分'}</span>${t === next ? '<span class="tgo">次はこれ</span>' : ''}</a></li>`).join('')}</ol>
-  </div>`;
+  const mins = date ? (r.days[date] || 0) : 0;
+  const fm = m => m >= 60 ? Math.floor(m / 60) + '時間' + (m % 60 ? m % 60 + '分' : '') : m + '分';
+  return `<div class="mission" id="dayplan">
+      <div class="mhd"><h2>今日のタスク <small>${di + 1}日目・${esc(DAYPLAN[di].title)}</small></h2>
+        <span>${done} / ${tasks.length} クリア　・　${done === tasks.length ? '全部クリア！ +50 XP' : '全部クリアで +50 XP'}　・　今日の研修時間 ${fmtH(mins)} / ${CONFIG.DAY_HOURS} 時間</span></div>
+      <div class="mprog"><i style="width:${(done / tasks.length * 100).toFixed(1)}%"></i></div>
+      <div class="mlist">${tasks.map(t => `<a class="mi ${t.done ? 'on' : ''}" href="${t.href}" ${t.sec !== undefined ? `data-sec="${t.sec}"` : ''}><span class="mc">${t.done ? '✓' : ''}</span><span class="mt"><b>${esc(t.t)}</b><small>${esc(t.sub)}　目安 ${fm(t.min)}</small></span></a>`).join('')}</div>
+    </div>`;
 }
 function bindDay(r) {
   const host = $('#dayplan'); if (!host) return;
   host.onclick = e => {
-    const b = e.target.closest('[data-day]');
-    if (b) { host.outerHTML = dayBlock(r, +b.dataset.day); bindDay(r); return; }
     const a = e.target.closest('a[data-sec]');
     if (a) { e.preventDefault(); const sec = a.dataset.sec; location.hash = a.getAttribute('href'); setTimeout(() => { const el = document.getElementById('s' + sec); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 120); }
   };
@@ -3254,6 +3243,13 @@ a.prow:hover{border-color:var(--brand2);box-shadow:0 8px 20px -14px rgba(20,42,7
 .dsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
 .dsum>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px}.dsum span{font-size:13px;color:var(--mute)}.dsum small{font-size:12px;color:var(--mute)}
 .dsum .dbar2{margin:4px 0}
+
+/* 今日のタスク（ミッションカード型） */
+.mission .mhd h2 small{font-size:14px;font-weight:700;opacity:.75;margin-inline-start:8px}
+.mprog{height:6px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:12px}.mprog i{display:block;height:100%;background:var(--brand2);border-radius:inherit}
+.mission .mlist{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.mission .mt{display:grid;line-height:1.45}.mission .mt small{font-size:11.5px;font-weight:500;opacity:.75}
+.mi.on .mt{text-decoration:none}.mi.on .mt b{text-decoration:line-through}.mission .mt b{font-weight:700}
 </style>
 </body>
 </html>
