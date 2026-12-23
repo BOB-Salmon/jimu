@@ -1280,6 +1280,8 @@ const CONFIG = {
   GOAL: 150,
   PASS: 80,
   HOURS: 24,          /* 入社後版: 研修時間のゴール（時間） */
+  DAY_HOURS: 8,       /* 入社後版: 1日の研修時間 */
+  DAYS: [],           /* 入社後版: 研修日（例 ['2027-04-06','2027-04-07','2027-04-08']）。空なら受講者ごとに学習した日を1日目・2日目…と数える */
   GAS_URL: '',
   EXCEL_URL: 'https://bob-salmon.github.io/excel-training/'
 };
@@ -1287,7 +1289,7 @@ const CONFIG = {
 const ED = document.documentElement.dataset.ed === 'onboard' ? 'onboard' : 'pre';
 const ONB = ED === 'onboard';
 /* 入社後版の 24 時間プラン（時間）。合計が CONFIG.HOURS になるように */
-const PLAN = {basic: 2, keigo: 3, phone: 3, visit: 2, mail: 2.5, office: 2.5, security: 2, excel: 2.5, pc: 2, typing: 2.5};
+const PLAN = {basic: 2, keigo: 3, phone: 2.5, visit: 2, mail: 2.5, office: 2.5, security: 2, excel: 2.5, pc: 2, typing: 2.5, review: 0.5};
 
 const app = document.getElementById('app');
 const $ = (s, r = document) => r.querySelector(s);
@@ -1422,7 +1424,7 @@ function setStatus(s) {
 let lastAct = Date.now(), tDirty = false;
 ['keydown', 'pointerdown', 'scroll', 'touchstart'].forEach(e => addEventListener(e, () => { lastAct = Date.now(); }, {passive: true}));
 const IDLE_MS = ONB ? 180000 : 90000;   // 入社後版は長めの読み込みも数える
-const areaOf = () => { const h = location.hash.slice(1); if (h.startsWith('m-')) return h.slice(2); if (h === 'typing') return 'typing'; return 'other'; };
+const areaOf = () => { const h = location.hash.slice(1); if (h.startsWith('m-')) return h.slice(2); if (h === 'typing') return 'typing'; if (h === 'review') return 'review'; return 'other'; };
 setInterval(() => {
   if (!me || document.hidden || Date.now() - lastAct > IDLE_MS || location.hash === '#teacher') return;
   const d = today(); me.days[d] = (me.days[d] || 0) + 0.5; me.hours[new Date().getHours()] += 0.5;
@@ -1578,7 +1580,7 @@ function ctxOf(r) {
     perfect: st.some(s => s.best === 100), streak: maxStreak(r), days: actDays(r).length,
     mis: Object.values(r.mis || {}).filter(x => x.r && x.q && x.t).length, pr: r.prac || {},
     manner: ['basic', 'keigo', 'phone', 'visit'].every(id => byId(id).passed),
-    mins: totalMin(r), reports: Object.keys(r.reports || {}).length};
+    mins: totalMin(r), reports: Object.keys(r.reports || {}).length, daysDone: ONB ? daysDoneOf(r) : 0};
 }
 function calcXP(r) {
   const c = ctxOf(r); let x = c.reads * 10;
@@ -1586,7 +1588,7 @@ function calcXP(r) {
   x += Math.min(c.ty, 40) * 10 + (c.best >= CONFIG.GOAL ? 40 : 0) + (c.best >= 200 ? 40 : 0);
   ['done', 'prio', 'phish'].forEach(k => { if (c.pr[k]) x += 20; });
   if (c.pr.prio && c.pr.prio.score === 100) x += 10; if (c.pr.phish && c.pr.phish.score === 100) x += 10;
-  if (ONB) x += Math.floor(c.mins / 60) * 10 + c.reports * 15;
+  if (ONB) x += Math.floor(c.mins / 60) * 10 + c.reports * 15 + c.daysDone * 50;
   return x + c.days * 5 + c.mis * 20;
 }
 function levelOf(x) {
@@ -1616,7 +1618,9 @@ const BADGES = [
     {id: 'report1', n: '日報デビュー', d: 'はじめて日報を提出した', c: 'mint', t: c => c.reports >= 1},
     {id: 'report5', n: '日報5日', d: '日報を5日分提出した', c: 'coral', t: c => c.reports >= 5},
     {id: 'h12', n: '折り返し12時間', d: `研修時間が${CONFIG.HOURS / 2}時間に到達`, c: 'mint', t: c => c.mins >= CONFIG.HOURS * 30},
-    {id: 'h24', n: `${CONFIG.HOURS}時間達成`, d: `研修時間が${CONFIG.HOURS}時間に到達`, c: 'gold', t: c => c.mins >= CONFIG.HOURS * 60}] : [])
+    {id: 'h24', n: `${CONFIG.HOURS}時間達成`, d: `研修時間が${CONFIG.HOURS}時間に到達`, c: 'gold', t: c => c.mins >= CONFIG.HOURS * 60},
+    {id: 'day1', n: '1日目クリア', d: '1日目のタスクを全部終えた', c: 'mint', t: c => c.daysDone >= 1},
+    {id: 'day3', n: '3日間やりきった', d: '3日分のタスクを全部終えた', c: 'gold', t: c => c.daysDone >= 3}] : [])
 ];
 function markMission(k) {
   if (!me) return;
@@ -1954,7 +1958,7 @@ function viewModule(m) {
     $('#mring').innerHTML = `${ring(ns.p * 100)}<b class="num">${rnd(ns.p * 100)}%</b><small>${ns.passed ? '修了' : '進捗'}</small>${stars(ns.best)}`;
     if (on) {
       markMission('r');
-      if (ns.read === ns.total) { xpPop(10, 'すべて読みました！テストに挑戦しよう'); setTimeout(() => $('#quiz').scrollIntoView({behavior: 'smooth', block: 'center'}), 900); }
+      if (ns.read === ns.total) { xpPop(10, 'すべて読みました！テストに挑戦しよう'); setTimeout(() => { const q = $('#quiz'); if (q) q.scrollIntoView({behavior: 'smooth', block: 'center'}); }, 900); }
       else xpPop(10);
     }
     save(); setTimeout(checkRewards, 400);
@@ -2560,7 +2564,7 @@ function renderTeacher() {
       <h2>受講者一覧</h2>
       <p class="muted">行を選ぶと個別の詳細が表示されます。色が濃いほど定着度が高く、オレンジは70%未満です。</p>
       <div class="scroll"><table class="heat">
-        <thead><tr><th>氏名</th><th>Lv</th><th>進捗</th><th>定着度</th>${MODS.map(m => `<th class="vt">${esc(m.short)}</th>`).join('')}<th>最高打/分</th><th>${ONB ? `研修時間 / ${CONFIG.HOURS}h` : '学習時間'}</th>${ONB ? '<th>日報</th>' : ''}<th>最終学習</th></tr></thead>
+        <thead><tr><th>氏名</th><th>Lv</th><th>進捗</th><th>定着度</th>${MODS.map(m => `<th class="vt">${esc(m.short)}</th>`).join('')}<th>最高打/分</th><th>${ONB ? `研修時間 / ${CONFIG.HOURS}h` : '学習時間'}</th>${ONB ? '<th>タスク</th><th>日報</th>' : ''}<th>最終学習</th></tr></thead>
         <tbody>${L.map((l, i) => `<tr data-i="${i}" class="${TD.sel === i ? 'sel' : ''}" tabindex="0">
           <td class="nm">${esc(l.r.name)}</td>
           <td><span class="lvt">Lv.${l.lv.i + 1}</span></td>
@@ -2569,7 +2573,7 @@ function renderTeacher() {
           ${MODS.map(m => heatCell(l.cats[m.id])).join('')}
           <td class="${l.best && l.best < CONFIG.GOAL ? 'lo' : ''}">${l.best || '—'}</td>
           <td>${ONB ? `<div class="mp"><i style="width:${Math.min(100, l.mins / (CONFIG.HOURS * 60) * 100)}%"></i></div>${fmtH(l.mins)}h` : fmtMin(l.mins)}</td>
-          ${ONB ? `<td>${Object.keys(l.r.reports || {}).length}日${(l.r.reports || {})[today()] ? ' <span class="chip done">今日</span>' : ''}</td>` : ''}
+          ${ONB ? `<td>${(() => { const di = curDay(l.r), tk = dayTasks(l.r, di), dn = tk.filter(t => t.done).length; return `<span class="lvt ${dn === tk.length ? 'ok' : ''}">${di + 1}日目 ${dn}/${tk.length}</span>`; })()}</td><td>${Object.keys(l.r.reports || {}).length}日${(l.r.reports || {})[today()] ? ' <span class="chip done">今日</span>' : ''}</td>` : ''}
           <td class="${Date.now() - l.updated >= 7 * 864e5 ? 'lo' : ''}">${fmtDate(l.updated)}</td></tr>`).join('')}</tbody>
       </table></div>
     </div>
@@ -2678,7 +2682,8 @@ function renderDetail(l, catAvg) {
         ${wrong.length ? `<ul class="qlist">${wrong.slice(0, 8).map(w => `<li><span class="qtag">${esc(w.m.short)}</span>${esc(w.q.q)}</li>`).join('')}</ul>` : '<p class="muted">ありません。</p>'}
       </div>
     </div>
-    ${ONB ? `<h3 class="mt">${CONFIG.HOURS}時間プランの進み具合</h3><p class="muted">バーの長さが目安時間、色が実際の学習時間。</p>${planRows(r, false)}
+    ${ONB ? `<h3 class="mt">日ごとのタスク</h3><div class="dsum">${DAYPLAN.map((d, i) => { const tk = dayTasks(r, i), dn = tk.filter(t => t.done).length; return `<div><b>${i + 1}日目</b><span>${esc(d.title)}</span><div class="dbar2"><i style="width:${(dn / tk.length * 100).toFixed(1)}%"></i></div><small>${dn} / ${tk.length} 完了${tk.filter(t => !t.done).length ? '・残り：' + tk.filter(t => !t.done).slice(0, 3).map(t => esc(t.t)).join('、') + (tk.filter(t => !t.done).length > 3 ? ' ほか' : '') : ''}</small></div>`; }).join('')}</div>
+      <h3 class="mt">${CONFIG.HOURS}時間プランの進み具合</h3><p class="muted">バーの長さが目安時間、色が実際の学習時間。</p>${planRows(r, false)}
       <h3 class="mt">日報（${Object.keys(r.reports || {}).length}日分）</h3>
       ${Object.keys(r.reports || {}).sort().reverse().slice(0, 10).map(k => { const rp = r.reports[k], f = (r.feedback || {})[k]; return `<div class="repcard"><div class="rch"><b>${k.replace(/-/g, '/')}</b><span>${fmtH(rp.mins)}時間</span>${f && f.ok ? '<span class="chip done">確認済み</span>' : '<span class="chip doing">未確認</span>'}</div>
         <p><span class="rl">学んだこと</span>${esc(rp.learned)}</p>${rp.hard ? `<p class="q"><span class="rl">質問</span>${esc(rp.hard)}</p>` : ''}${f && f.text ? `<div class="fbk"><span class="rl">講師より</span>${esc(f.text)}</div>` : ''}</div>`; }).join('') || '<p class="muted">まだ提出がありません。</p>'}` : ''}
@@ -2747,7 +2752,8 @@ function sampleData() {
 
 /* ===== 入社後版（onboard）：24時間リング・プラン・日報 ===== */
 const PLAN_ITEMS = () => [...MODS.map(m => ({id: m.id, name: m.name, short: m.short, h: PLAN[m.id] || 0, href: '#m-' + m.id, mod: m})),
-  {id: 'typing', name: 'タイピング練習', short: 'タイピング', h: PLAN.typing || 0, href: '#typing'}];
+  {id: 'typing', name: 'タイピング練習', short: 'タイピング', h: PLAN.typing || 0, href: '#typing'},
+  {id: 'review', name: '復習（まちがえた問題）', short: '復習', h: PLAN.review || 0, href: '#review'}];
 function ring24(mins, opt = {}) {
   const goal = CONFIG.HOURS, hrs = Math.min(goal, (mins || 0) / 60), cx = 160, cy = 160, r1 = 138, r0 = 104, gap = 2.2;
   const pol = (r, deg) => { const a = (deg - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
@@ -2777,12 +2783,87 @@ function planRows(r, link = true) {
     const done = st ? st.passed : false, pct = it.h ? Math.min(100, act / (it.h * 60) * 100) : 0;
     const tag = link ? 'a' : 'div';
     return `<${tag} class="prow ${done ? 'done' : ''}" ${link ? `href="${it.href}"` : ''}>
-      <span class="cic">${it.mod ? icon(it.id) : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h1M9 10h1M12 10h1M15 10h1M7 14h10"/></svg>'}</span>
-      <span class="pname"><b>${esc(it.name)}</b><small>${st ? (done ? `修了・最高 ${st.best}点` : st.tries ? `テスト最高 ${st.best}点` : `教材 ${st.read}/${st.total}`) : (r.typing || []).length ? `最高 ${Math.max(...r.typing.map(t => t.kpm))} 打/分` : '未挑戦'}</small></span>
+      <span class="cic">${it.mod ? icon(it.id) : TASK_IC[it.id === 'typing' ? 'ty' : 'rv']}</span>
+      <span class="pname"><b>${esc(it.name)}</b><small>${st ? (done ? `修了・最高 ${st.best}点` : st.tries ? `テスト最高 ${st.best}点` : `教材 ${st.read}/${st.total}`) : it.id === 'review' ? `まちがえたまま ${Object.values(r.qs || {}).filter(q => q.n && !q.l).length} 問` : (r.typing || []).length ? `最高 ${Math.max(...r.typing.map(t => t.kpm))} 打/分` : '未挑戦'}</small></span>
       <span class="ptrack" style="--w:${(it.h / maxH * 100).toFixed(1)}%"><i style="width:${pct.toFixed(1)}%"></i></span>
       <span class="phrs"><b class="num">${fmtH(act)}</b> / ${it.h} 時間</span>
       ${done ? '<span class="stamp sm">修了</span>' : '<span></span>'}
     </${tag}>`; }).join('')}</div>`;
+}
+
+
+/* ===== 1日8時間×3日のタスク（入社後版） ===== */
+const DAYPLAN = [
+  {title: 'ビジネスマナーの土台', tasks: [
+    ['r', 'basic', 90], ['p', 'basic', 30], ['r', 'keigo', 120], ['p', 'keigo', 60], ['r', 'phone', 100], ['p', 'phone', 40], ['ty', 3, 30], ['rep', 0, 10]]},
+  {title: '来客・メール・事務の実務', tasks: [
+    ['r', 'visit', 90], ['p', 'visit', 30], ['r', 'mail', 110], ['p', 'mail', 40], ['r', 'office', 80], ['x', 'prio', 20], ['p', 'office', 30], ['rv', 0, 20], ['ty', 4, 50], ['rep', 0, 10]]},
+  {title: 'セキュリティとExcel、総仕上げ', tasks: [
+    ['r', 'security', 70], ['x', 'phish', 20], ['p', 'security', 20], ['r', 'excel', 90], ['x', 'done', 20], ['p', 'excel', 30], ['r', 'pc', 80], ['p', 'pc', 30], ['rv', 0, 30], ['ty', 4, 50], ['cert', 0, 10], ['rep', 0, 10]]}
+];
+const PRAC_AT = {prio: ['office', 1, '「優先順位」の仕分け練習をする'], phish: ['security', 2, '「あやしいメール」を見抜く練習をする'], done: ['excel', 4, 'Excelミニシートで計算式を入れる']};
+/* 研修日の日付：CONFIG.DAYS があればそれ、なければ学習した日を古い順に1日目・2日目…とする */
+function dayDates(r) {
+  if (CONFIG.DAYS && CONFIG.DAYS.length) return CONFIG.DAYS.slice(0, DAYPLAN.length);
+  const t = today();
+  return Object.keys(r.days || {}).filter(k => r.days[k] > 0 || k === t).sort().slice(0, DAYPLAN.length);
+}
+function curDay(r) {
+  const ds = dayDates(r), t = today(), i = ds.indexOf(t);
+  if (i >= 0) return i;
+  if (CONFIG.DAYS && CONFIG.DAYS.length) return t < ds[0] ? 0 : DAYPLAN.length - 1;
+  return Math.min(ds.length, DAYPLAN.length - 1);
+}
+function dayTasks(r, di) {
+  const date = dayDates(r)[di], ty = (r.typing || []).filter(x => date && x.at && dstr(new Date(x.at)) === date).length;
+  const qs = Object.values(r.qs || {}), wrong = qs.filter(q => q.n && !q.l).length, answered = qs.filter(q => q.n).length;
+  return DAYPLAN[di].tasks.map(([k, a, min]) => {
+    const m = MODS.find(x => x.id === a);
+    if (k === 'r') { const s = modStat(r, m); return {t: `「${m.short}」の教材を読む`, sub: `${s.read} / ${s.total} 項目`, href: '#m-' + a, min, done: s.read >= s.total, ic: a}; }
+    if (k === 'p') { const s = modStat(r, m); return {t: `「${m.short}」の確認テストに合格する`, sub: s.tries ? `最高 ${s.best}点` : `${CONFIG.PASS}点以上で合格`, href: '#m-' + a, min, done: s.passed, ic: a}; }
+    if (k === 'x') { const [mid, sec, t] = PRAC_AT[a], p = (r.prac || {})[a]; return {t, sub: p && p.score !== undefined ? `${p.score}点` : 'やってみよう', href: '#m-' + mid, sec, min, done: !!p, ic: mid}; }
+    if (k === 'ty') return {t: di === 2 ? `タイピングを${a}回（目標 ${CONFIG.GOAL}打/分に挑戦）` : `タイピングを${a}回（1回1分）`, sub: `この日 ${ty} / ${a} 回`, href: '#typing', min, done: ty >= a, ic: 'ty'};
+    if (k === 'rv') return {t: 'まちがえた問題を解き直して、残りを0にする', sub: answered ? `残り ${wrong} 問` : 'テストを受けてから', href: '#review', min, done: answered > 0 && wrong === 0, ic: 'rv'};
+    if (k === 'cert') { const ok = MODS.every(x => modStat(r, x).passed); return {t: '全分野を修了して、修了証を受け取る', sub: ok ? '受け取れます' : `修了 ${MODS.filter(x => modStat(r, x).passed).length} / ${MODS.length}`, href: '#certificate', min, done: ok, ic: 'cert'}; }
+    return {t: 'その日の日報を提出する', sub: date && (r.reports || {})[date] ? '提出済み' : '研修の終わりに', href: '#report', min, done: !!(date && (r.reports || {})[date]), ic: 'rep'};
+  });
+}
+function daysDoneOf(r) { let n = 0; for (let i = 0; i < DAYPLAN.length; i++) if (dayTasks(r, i).every(t => t.done)) n++; return n; }
+const TASK_IC = {
+  ty: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h1M9 10h1M12 10h1M15 10h1M7 14h10"/></svg>',
+  rv: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>',
+  cert: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M9 13.5 8 21l4-2 4 2-1-7.5"/></svg>'
+};
+const taskIcon = k => TASK_IC[k] || (k === 'rep' ? icon('office') : icon(k));
+function dayBlock(r, sel) {
+  const cur = curDay(r), di = sel ?? cur, ds = dayDates(r), date = ds[di];
+  const tasks = dayTasks(r, di), done = tasks.filter(t => t.done).length;
+  const mins = date ? (r.days[date] || 0) : 0, goal = CONFIG.DAY_HOURS * 60;
+  const next = tasks.find(t => !t.done);
+  return `<div class="dayplan" id="dayplan">
+    <div class="dtabs" role="tablist">${DAYPLAN.map((d, i) => { const all = dayTasks(r, i).every(t => t.done);
+      return `<button type="button" role="tab" class="dtab ${i === di ? 'on' : ''}" data-day="${i}" aria-selected="${i === di}"><b>${i + 1}日目${i === cur ? '<em>今日</em>' : ''}</b><small>${all ? '✓ 完了' : esc(d.title)}</small></button>`; }).join('')}</div>
+    <div class="dhead">
+      <div><h2>${di + 1}日目のタスク <small>${esc(DAYPLAN[di].title)}</small></h2>
+        <p class="muted">${date ? `${date.replace(/-/g, '/')}　・　` : ''}${done} / ${tasks.length} 完了${done === tasks.length ? '　・　全部終わりました（+50 XP）' : '　・　全部終えると +50 XP'}</p></div>
+      <div class="dtime"><span>${di === cur ? '今日' : 'この日'}の研修時間</span><b class="num">${fmtH(mins)}</b><small>/ ${CONFIG.DAY_HOURS} 時間</small>
+        <div class="dbar"><i style="width:${Math.min(100, mins / goal * 100).toFixed(1)}%"></i></div></div>
+    </div>
+    <div class="dbar2"><i style="width:${(done / tasks.length * 100).toFixed(1)}%"></i></div>
+    <ol class="tasks">${tasks.map(t => `<li class="${t.done ? 'done' : ''} ${t === next ? 'next' : ''}"><a href="${t.href}" ${t.sec !== undefined ? `data-sec="${t.sec}"` : ''}>
+      <span class="tck">${t.done ? '✓' : ''}</span><span class="cic">${taskIcon(t.ic)}</span>
+      <span class="tt"><b>${esc(t.t)}</b><small>${esc(t.sub)}</small></span>
+      <span class="tmin">目安 ${t.min >= 60 ? Math.floor(t.min / 60) + '時間' + (t.min % 60 ? t.min % 60 + '分' : '') : t.min + '分'}</span>${t === next ? '<span class="tgo">次はこれ</span>' : ''}</a></li>`).join('')}</ol>
+  </div>`;
+}
+function bindDay(r) {
+  const host = $('#dayplan'); if (!host) return;
+  host.onclick = e => {
+    const b = e.target.closest('[data-day]');
+    if (b) { host.outerHTML = dayBlock(r, +b.dataset.day); bindDay(r); return; }
+    const a = e.target.closest('a[data-sec]');
+    if (a) { e.preventDefault(); const sec = a.dataset.sec; location.hash = a.getAttribute('href'); setTimeout(() => { const el = document.getElementById('s' + sec); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 120); }
+  };
 }
 
 /* ログイン（入社後版） */
@@ -2793,7 +2874,7 @@ function viewLoginOnb(srv, canResume) {
       <div class="hero-txt">
         <p class="hi">新入社員研修　事務職コース</p>
         <h1>${CONFIG.HOURS}時間で、<br>事務の基本を<br>ひとり立ちレベルへ。</h1>
-        <p class="lead">ビジネスマナー・電話応対・メール・Excel・タイピングを、${CONFIG.HOURS}時間のプランで身につけます。毎日の終わりには日報で進捗を提出しましょう。</p>
+        <p class="lead">1日${CONFIG.DAY_HOURS}時間×${DAYPLAN.length}日。ビジネスマナー・電話応対・メール・Excel・タイピングを、日ごとのタスクに沿って身につけます。毎日の終わりには日報で進捗を提出しましょう。</p>
         <form id="login" class="login">
           ${srv && ENROLL ? `<label for="en">参加コード（講師から案内されたもの）</label><input id="en" class="enroll" maxlength="40" autocomplete="off" required><label for="nm" class="mt8">お名前（フルネーム）</label>` : '<label for="nm">お名前（フルネーム）</label>'}
           <div class="row"><input id="nm" maxlength="20" autocomplete="name" placeholder="例：山田 葵" required><button class="btn">はじめる</button></div>
@@ -2806,8 +2887,10 @@ function viewLoginOnb(srv, canResume) {
     </div>
   </section>
   <section class="wrap intro">
+    <h2 class="sec">${DAYPLAN.length}日間の流れ</h2>
+    <div class="grid3">${DAYPLAN.map((d, i) => `<div class="mini dayov"><span class="cic num">${i + 1}</span><b>${i + 1}日目　${esc(d.title)}</b><span>${d.tasks.filter(t => t[0] === 'r').map(t => esc(MODS.find(m => m.id === t[1]).short)).join('・')}　ほか ${d.tasks.length} タスク</span></div>`).join('')}</div>
     <h2 class="sec">${CONFIG.HOURS}時間プラン</h2>
-    <div class="grid3">${PLAN_ITEMS().map(it => `<div class="mini"><span class="cic">${it.mod ? icon(it.id) : flame()}</span><b>${esc(it.name)}　<span class="num">${it.h}h</span></b><span>${it.mod ? esc(it.mod.lead) : 'ビジネスフレーズと数字・記号で1分間の実践練習。苦手キーも分析します。'}</span></div>`).join('')}</div>
+    <div class="grid3">${PLAN_ITEMS().map(it => `<div class="mini"><span class="cic">${it.mod ? icon(it.id) : TASK_IC[it.id === 'typing' ? 'ty' : 'rv']}</span><b>${esc(it.name)}　<span class="num">${it.h}h</span></b><span>${it.mod ? esc(it.mod.lead) : it.id === 'typing' ? 'ビジネスフレーズと数字・記号で1分間の実践練習。苦手キーも分析します。' : 'まちがえた問題だけを解き直して、知識を定着させます。'}</span></div>`).join('')}</div>
   </section>`;
 }
 
@@ -2818,10 +2901,6 @@ function viewHomeOnb() {
   const next = MODS.find(m => !modStat(me, m).passed);
   const d = today(), rep = (me.reports || {})[d], fb = (me.feedback || {})[d];
   const newFb = Object.keys(me.feedback || {}).filter(k => me.feedback[k] && me.feedback[k].text && !(me.fbSeen || []).includes(k));
-  const mm = (me.mis || {})[d] || {};
-  const target = next || MODS[0];
-  const missions = [['r', '教材を1つ読む', '#m-' + target.id], ['q', 'テストか復習に1回挑戦', c.wrong ? '#review' : '#m-' + target.id], ['t', 'タイピングを1回', '#typing']];
-  const mdone = missions.filter(x => mm[x[0]]).length;
   const ty = me.typing, best = c.best;
   const days = [...Array(14)].map((_, i) => { const dd = new Date(); dd.setDate(dd.getDate() - 13 + i); const k = dstr(dd); return {k, d: dd, v: me.days[k] || 0}; });
   const maxD = Math.max(30, ...days.map(x => x.v));
@@ -2843,7 +2922,7 @@ function viewHomeOnb() {
           <div class="lvtxt"><b>${esc(lv.name)}</b><span>${lv.nxt ? `次のレベルまで ${lv.nxt - lv.x} XP` : '最高レベルに到達'}</span><div class="xpbar"><i style="width:${lv.pct}%"></i></div></div>
           <div class="streak ${streak ? 'on' : ''}" title="連続学習日数">${flame()}<b class="num">${streak}</b><small>日連続</small></div>
         </div>
-        <div class="row">${next ? `<a class="btn" href="#m-${next.id}">続きから：${esc(next.short)}</a>` : `<a class="btn" href="#certificate">修了証を受け取る</a>`}<a class="btn ghost" href="#report">今日の日報</a></div>
+        ${(() => { const nt = dayTasks(me, curDay(me)).find(t => !t.done); return `<div class="row">${nt ? `<a class="btn" href="${nt.href}">次のタスク：${esc(nt.t.length > 18 ? nt.t.slice(0, 17) + '…' : nt.t)}</a>` : next ? `<a class="btn" href="#m-${next.id}">続きから：${esc(next.short)}</a>` : `<a class="btn" href="#certificate">修了証を受け取る</a>`}<a class="btn ghost" href="#report">今日の日報</a></div>`; })()}
       </div>
       <div class="hero-pic ringbox">${ring24(mins)}</div>
     </div>
@@ -2855,10 +2934,7 @@ function viewHomeOnb() {
       <small>${newFb.length ? '講師からコメントが届いています。' : fb && fb.ok ? '講師が確認しました。' : rep ? '内容は今日中なら何度でも直せます。' : '研修の終わりに、今日学んだことと質問を提出しましょう（+15 XP）。'}</small></span>
       <span class="rgo">${rep ? '見る' : '提出する'} →</span>
     </a>
-    <div class="mission">
-      <div class="mhd"><h2>今日のミッション</h2><span>${mdone} / 3 クリア　・　全部クリアで +20 XP</span></div>
-      <div class="mlist">${missions.map(([k, t, h]) => `<a class="mi ${mm[k] ? 'on' : ''}" href="${h}"><span class="mc">${mm[k] ? '✓' : ''}</span><span class="mt">${t}</span></a>`).join('')}</div>
-    </div>
+    ${dayBlock(me)}
   </section>
   <section class="wrap">
     <h2 class="sec">${CONFIG.HOURS}時間プラン <small>バーの長さが目安時間、色が実際に学習した時間</small></h2>
@@ -2881,6 +2957,7 @@ function viewHomeOnb() {
       <p>Excelの分野を終えたら、実務の考え方をExcel研修でさらに深めましょう。</p><span class="linkish">別ページで開く →</span></a>
   </section>
   <footer class="wrap foot"><span></span><button class="linkbtn" id="logout">この端末からログアウト</button></footer>`;
+  bindDay(me);
 }
 
 /* 日報（入社後版） */
@@ -2901,7 +2978,8 @@ function todayStats() {
   const titles = Object.entries(me.read || {}).filter(([, t]) => same(t)).map(([k]) => { const [mid, i] = k.split('-'); const m = MODS.find(x => x.id === mid); return m && m.sections[+i] ? m.short + '：' + m.sections[+i].h : k; });
   const quizzes = (me.qlog || []).filter(q => same(q.at)).map(q => ({m: q.m, s: q.s, name: (MODS.find(x => x.id === q.m) || {}).short || q.m}));
   const ty = (me.typing || []).filter(t => same(t.at));
-  return {mins: me.days[d] || 0, titles, quizzes, typing: {n: ty.length, best: ty.length ? Math.max(...ty.map(t => t.kpm)) : 0}};
+  const di = curDay(me), tk = dayTasks(me, di);
+  return {mins: me.days[d] || 0, titles, quizzes, typing: {n: ty.length, best: ty.length ? Math.max(...ty.map(t => t.kpm)) : 0}, tasks: {day: di + 1, done: tk.filter(t => t.done || t.t.includes('日報')).length, total: tk.length}};
 }
 function viewReport() {
   const d = today(), rep = (me.reports || {})[d] || null, st = todayStats();
@@ -2919,6 +2997,7 @@ function viewReport() {
         <div><span>読んだ教材</span><b class="num">${st.titles.length}</b><small>項目</small></div>
         <div><span>受けたテスト</span><b class="num">${st.quizzes.length}</b><small>回</small></div>
         <div><span>タイピング</span><b class="num">${st.typing.n}</b><small>回${st.typing.best ? `・最高 ${st.typing.best}打/分` : ''}</small></div>
+        <div><span>${st.tasks.day}日目のタスク</span><b class="num">${st.tasks.done}</b><small>/ ${st.tasks.total}（日報の提出を含む）</small></div>
       </div>
       ${st.titles.length || st.quizzes.length ? `<ul class="replist">${st.titles.map(t => `<li>${esc(t)}</li>`).join('')}${st.quizzes.map(q => `<li>確認テスト：${esc(q.name)} ${q.s}点</li>`).join('')}</ul>` : ''}
       <form id="repf" class="repform">
@@ -2945,7 +3024,7 @@ function viewReport() {
       const learned = $('#r1').value.trim(); if (!learned) return;
       const first = !(me.reports || {})[d];
       me.reports ||= {};
-      me.reports[d] = {at: Date.now(), mins: st.mins, reads: st.titles, quizzes: st.quizzes.map(q => ({m: q.m, s: q.s})), typing: st.typing,
+      me.reports[d] = {at: Date.now(), mins: st.mins, reads: st.titles, quizzes: st.quizzes.map(q => ({m: q.m, s: q.s})), typing: st.typing, tasks: st.tasks,
         learned, hard: $('#r2').value.trim(), next: $('#r3').value.trim()};
       save(true);
       if (first) { xpPop(15, '日報を提出しました'); confetti(50); } else toast('日報を更新しました');
@@ -2974,7 +3053,7 @@ function teacherReports(recs, sample) {
     ${notyet.length ? `<p class="muted">未提出：${notyet.map(x => esc(x.r.name)).join('、')}</p>` : ''}
     ${sent.length ? sent.map(({r, rep, fb}) => `
       <div class="repcard t" data-id="${esc(r.id)}">
-        <div class="rch"><b>${esc(r.name)}</b><span>${new Date(rep.at).toLocaleTimeString('ja-JP', {hour: '2-digit', minute: '2-digit'})} 提出・${fmtH(rep.mins)}時間・教材 ${(rep.reads || []).length}・テスト ${(rep.quizzes || []).map(q => (MODS.find(m => m.id === q.m) || {}).short + ' ' + q.s + '点').join('、') || 'なし'}${rep.typing && rep.typing.n ? `・タイピング最高 ${rep.typing.best}打/分` : ''}</span>${fb && fb.ok ? '<span class="chip done">確認済み</span>' : '<span class="chip doing">未確認</span>'}</div>
+        <div class="rch"><b>${esc(r.name)}</b><span>${new Date(rep.at).toLocaleTimeString('ja-JP', {hour: '2-digit', minute: '2-digit'})} 提出・${fmtH(rep.mins)}時間・教材 ${(rep.reads || []).length}・テスト ${(rep.quizzes || []).map(q => (MODS.find(m => m.id === q.m) || {}).short + ' ' + q.s + '点').join('、') || 'なし'}${rep.typing && rep.typing.n ? `・タイピング最高 ${rep.typing.best}打/分` : ''}${rep.tasks ? `・${rep.tasks.day}日目タスク ${rep.tasks.done}/${rep.tasks.total}` : ''}</span>${fb && fb.ok ? '<span class="chip done">確認済み</span>' : '<span class="chip doing">未確認</span>'}</div>
         <p><span class="rl">学んだこと</span>${esc(rep.learned)}</p>
         ${rep.hard ? `<p class="q"><span class="rl">質問</span>${esc(rep.hard)}</p>` : ''}
         ${rep.next ? `<p><span class="rl">明日</span>${esc(rep.next)}</p>` : ''}
@@ -3143,6 +3222,38 @@ a.prow:hover{border-color:var(--brand2);box-shadow:0 8px 20px -14px rgba(20,42,7
 .cstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px auto;max-width:520px}
 .cstats div{display:grid;border-top:2px solid var(--brand);padding-top:6px}.cstats b{font-size:24px}.cstats span{font-size:11px;color:var(--mute)}
 @media(max-width:560px){.cstats{grid-template-columns:repeat(2,1fr)}}
+
+/* 日ごとのタスク */
+.dayplan{margin-top:24px;border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.dtabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--deep)}
+.dtab{border:0;background:transparent;color:rgba(255,255,255,.7);padding:12px 16px;text-align:start;cursor:pointer;display:grid;gap:2px;border-bottom:3px solid transparent;min-height:60px}
+.dtab b{font-size:16px;display:flex;align-items:center;gap:8px}.dtab small{font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtab em{font-style:normal;font-size:11px;background:var(--brand2);color:#062b26;border-radius:4px;padding:0 6px}
+.dtab:hover{background:rgba(255,255,255,.06)}.dtab.on{background:var(--bg);color:var(--ink);border-bottom-color:var(--brand)}
+.dtab.on small{color:var(--mute)}
+.dhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 20px 10px}
+.dhead h2{font-size:21px;margin:0}.dhead h2 small{font-size:14px;color:var(--mute);margin-inline-start:8px}.dhead p{margin:4px 0 0}
+.dtime{display:grid;grid-template-columns:auto auto auto;align-items:baseline;gap:0 6px;min-width:220px}
+.dtime span{font-size:13px;color:var(--mute)}.dtime b{font-size:28px;line-height:1.1}.dtime small{color:var(--mute);font-size:13px}
+.dbar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--panel);overflow:hidden;margin-top:4px}.dbar i{display:block;height:100%;background:var(--brand)}
+.dbar2{height:4px;background:var(--panel);margin:0 20px;border-radius:4px;overflow:hidden}.dbar2 i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2))}
+.tasks{list-style:none;margin:0;padding:10px 12px 14px;display:grid;gap:4px;counter-reset:tk}
+.tasks a{display:grid;grid-template-columns:28px 40px 1fr auto auto;gap:12px;align-items:center;padding:9px 10px;border-radius:10px;color:var(--ink);text-decoration:none}
+.tasks a:hover{background:var(--panel2)}
+.tasks .cic{width:40px;height:40px}
+.tck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff}
+.tasks li.done .tck{background:var(--brand);border-color:var(--brand)}
+.tasks li.done .tt b{color:var(--mute);text-decoration:line-through;text-decoration-color:light-dark(rgba(20,42,76,.3),rgba(255,255,255,.3))}
+.tasks li.next a{background:var(--ok);box-shadow:inset 3px 0 0 var(--brand)}
+.tt{display:grid;line-height:1.4}.tt b{font-size:15px}.tt small{font-size:12px;color:var(--mute)}
+.tmin{font-size:12px;color:var(--mute);white-space:nowrap}
+.tgo{font-size:12px;font-weight:700;color:#fff;background:var(--brand);border-radius:6px;padding:2px 8px;white-space:nowrap}
+@media(max-width:640px){.tasks a{grid-template-columns:26px 1fr auto;gap:10px}.tasks .cic{display:none}.tmin{grid-column:2;grid-row:2;margin-top:-4px}.tgo{grid-column:3;grid-row:1}.dtab{padding:10px}.dtab small{display:none}.dtime{min-width:0;width:100%}}
+.dayov .cic{font-size:20px;font-weight:700;color:var(--brandink)}
+.lvt.ok{background:var(--brand);color:#fff}
+.dsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.dsum>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px}.dsum span{font-size:13px;color:var(--mute)}.dsum small{font-size:12px;color:var(--mute)}
+.dsum .dbar2{margin:4px 0}
 </style>
 </body>
 </html>
