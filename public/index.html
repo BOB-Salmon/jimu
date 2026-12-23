@@ -2881,8 +2881,6 @@ function viewHomeOnb() {
   const d = today(), rep = (me.reports || {})[d], fb = (me.feedback || {})[d];
   const newFb = Object.keys(me.feedback || {}).filter(k => me.feedback[k] && me.feedback[k].text && !(me.fbSeen || []).includes(k));
   const ty = me.typing, best = c.best;
-  const days = [...Array(14)].map((_, i) => { const dd = new Date(); dd.setDate(dd.getDate() - 13 + i); const k = dstr(dd); return {k, d: dd, v: me.days[k] || 0}; });
-  const maxD = Math.max(30, ...days.map(x => x.v));
   app.innerHTML = `
   ${S.mode === 'server' ? `<div class="idbar"><div class="wrap">
     <span class="idl">${esc(me.name)}さんのログインコード</span><code id="myid">${esc(me.code || '')}</code>
@@ -2929,9 +2927,10 @@ function viewHomeOnb() {
       <div class="spark">${spark(ty.slice(-12).map(t => t.kpm), CONFIG.GOAL)}</div></a>
     <a class="panel" href="#review"><h3>復習</h3><p class="big num">${c.wrong}<small> 問</small></p>
       <p>${c.wrong ? 'まちがえた問題があります。解き直して「復習マスター」を目指そう。' : 'まちがえたままの問題はありません。'}</p></a>
-    <div class="panel"><h3>学習記録（14日間）</h3>
-      <div class="days">${days.map(x => `<div title="${x.k}：${fmtMin(x.v)}"><i style="height:${Math.max(2, x.v / maxD * 100)}%"></i><span>${x.d.getDate()}</span></div>`).join('')}</div>
-      <p>合計 ${fmtMin(mins)}</p></div>
+    <div class="panel"><h3>研修${DAYPLAN.length}日間の記録</h3>
+      <div class="d3">${DAYPLAN.map((_, i) => { const k = dayDates(me)[i], v = k ? me.days[k] || 0 : 0, cur = i === curDay(me);
+        return `<div class="${cur ? 'cur' : ''}"><span>${i + 1}日目${cur ? '<em>今日</em>' : ''}</span><span class="d3t"><i style="width:${Math.min(100, v / (CONFIG.DAY_HOURS * 60) * 100).toFixed(1)}%"></i></span><b class="num">${fmtH(v)}</b><small>/ ${CONFIG.DAY_HOURS}h</small></div>`; }).join('')}</div>
+      <p>合計 ${fmtH(mins)} / ${CONFIG.HOURS} 時間</p></div>
     <a class="panel acc" href="${CONFIG.EXCEL_URL}" target="_blank" rel="noopener"><h3>Excel実務トレーニング</h3>
       <p>Excelの分野を終えたら、実務の考え方をExcel研修でさらに深めましょう。</p><span class="linkish">別ページで開く →</span></a>
   </section>
@@ -3234,6 +3233,11 @@ a.prow:hover{border-color:var(--brand2);box-shadow:0 8px 20px -14px rgba(20,42,7
 .dsum>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px}.dsum span{font-size:13px;color:var(--mute)}.dsum small{font-size:12px;color:var(--mute)}
 .dsum .dbar2{margin:4px 0}
 .streak.today svg{fill:none;color:var(--brand)}.streak.today small{white-space:nowrap}
+.d3{display:grid;gap:10px;margin:12px 0 8px}
+.d3>div{display:grid;grid-template-columns:5.2em 1fr auto auto;gap:8px;align-items:center;font-size:14px}
+.d3 em{font-style:normal;font-size:10px;background:var(--brand);color:#fff;border-radius:4px;padding:0 5px;margin-inline-start:4px;vertical-align:1px}
+.d3t{height:10px;border-radius:4px;background:var(--panel);overflow:hidden}.d3t i{display:block;height:100%;background:var(--brand2)}
+.d3 .cur .d3t i{background:var(--brand)}.d3 b{font-size:17px}.d3 small{font-size:12px;color:var(--mute)}
 </style>
 </body>
 </html>
