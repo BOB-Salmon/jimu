@@ -2228,6 +2228,7 @@ function runQuiz(items, opt) {
     st.n++; st.l = good ? 1 : 0;
     if (good) { st.c++; ok++; combo++; } else { st.w[o] = (st.w[o] || 0) + 1; wrong.push(cur); combo = 0; }
     res[idx] = good;
+    me.ans ||= {}; me.ans[today()] = (me.ans[today()] || 0) + 1;
     markMission('q'); save();
     $$('.opt').forEach(b => { b.disabled = true; const v = +b.dataset.o; if (v === q.a) b.classList.add('right'); else if (v === o) b.classList.add('wrong'); });
     const dot = $$('.qdots i')[idx]; if (dot) dot.className = good ? 'g' : 'b';
@@ -2814,23 +2815,18 @@ function curDay(r) {
   return Math.min(ds.length, DAYPLAN.length - 1);
 }
 /* 今日のタスク：その日に「何個・何回」やったかで数える（1日 8 時間ぶん） */
-const DAILY = {read: Math.ceil(51 / 3), pass: 3, quiz: 5, typing: 5};
+const DAILY = {read: Math.ceil(51 / 3), answer: 30, typing: 5};
 function dayTasks(r, di) {
   const date = dayDates(r)[di], on = t => !!(date && t && dstr(new Date(t)) === date);
   const reads = Object.values(r.read || {}).filter(on).length, unread = MODS.reduce((a, m) => a + m.sections.filter((_, i) => !(r.read || {})[m.id + '-' + i]).length, 0);
-  const passes = MODS.filter(m => on(((r.quiz || {})[m.id] || {}).passedAt)).length, notPassed = MODS.filter(m => !modStat(r, m).passed).length;
-  const quizzes = (r.qlog || []).filter(q => on(q.at)).length;
-  const ty = (r.typing || []).filter(x => on(x.at)).length;
-  const mins = date ? (r.days || {})[date] || 0 : 0;
-  const nR = Math.max(1, Math.min(DAILY.read, reads + unread)), nP = Math.max(1, Math.min(DAILY.pass, passes + notPassed));
+  const ans = date ? (r.ans || {})[date] || 0 : 0, ty = (r.typing || []).filter(x => on(x.at)).length;
+  const nR = Math.max(1, Math.min(DAILY.read, reads + unread));
   const nextMod = (MODS.find(m => !modStat(r, m).passed) || MODS[0]).id;
+  const wrong = Object.values(r.qs || {}).filter(q => q.n && !q.l).length;
   return [
     {t: `教材を${nR}項目読む`, sub: `${Math.min(reads, nR)} / ${nR} 項目`, href: '#m-' + nextMod, done: reads >= nR || unread === 0 && reads > 0},
-    {t: `確認テストに${nP}分野合格する`, sub: `${Math.min(passes, nP)} / ${nP} 分野`, href: '#m-' + nextMod, done: passes >= nP || notPassed === 0 && passes > 0},
-    {t: `確認テストを${DAILY.quiz}回受ける`, sub: `${Math.min(quizzes, DAILY.quiz)} / ${DAILY.quiz} 回（再挑戦も数えます）`, href: '#m-' + nextMod, done: quizzes >= DAILY.quiz},
-    {t: `タイピングを${DAILY.typing}回`, sub: `${Math.min(ty, DAILY.typing)} / ${DAILY.typing} 回`, href: '#typing', done: ty >= DAILY.typing},
-    {t: `研修時間 ${CONFIG.DAY_HOURS}時間`, sub: `${fmtH(mins)} / ${CONFIG.DAY_HOURS} 時間`, href: '#home', done: mins >= CONFIG.DAY_HOURS * 60},
-    {t: '日報を提出する', sub: date && (r.reports || {})[date] ? '提出済み' : '研修の終わりに', href: '#report', done: !!(date && (r.reports || {})[date])}
+    {t: `テストか復習で${DAILY.answer}問解く`, sub: `${Math.min(ans, DAILY.answer)} / ${DAILY.answer} 問`, href: wrong ? '#review' : '#m-' + nextMod, done: ans >= DAILY.answer},
+    {t: `タイピングを${DAILY.typing}回`, sub: `${Math.min(ty, DAILY.typing)} / ${DAILY.typing} 回`, href: '#typing', done: ty >= DAILY.typing}
   ];
 }
 function daysDoneOf(r) { let n = 0; for (let i = 0; i < DAYPLAN.length; i++) if (dayTasks(r, i).every(t => t.done)) n++; return n; }
@@ -2962,7 +2958,7 @@ function todayStats() {
   const quizzes = (me.qlog || []).filter(q => same(q.at)).map(q => ({m: q.m, s: q.s, name: (MODS.find(x => x.id === q.m) || {}).short || q.m}));
   const ty = (me.typing || []).filter(t => same(t.at));
   const di = curDay(me), tk = dayTasks(me, di);
-  return {mins: me.days[d] || 0, titles, quizzes, typing: {n: ty.length, best: ty.length ? Math.max(...ty.map(t => t.kpm)) : 0}, tasks: {day: di + 1, done: tk.filter(t => t.done || t.href === '#report').length, total: tk.length}};
+  return {mins: me.days[d] || 0, titles, quizzes, typing: {n: ty.length, best: ty.length ? Math.max(...ty.map(t => t.kpm)) : 0}, tasks: {day: di + 1, done: tk.filter(t => t.done).length, total: tk.length}};
 }
 function viewReport() {
   const d = today(), rep = (me.reports || {})[d] || null, st = todayStats();
@@ -2980,7 +2976,7 @@ function viewReport() {
         <div><span>読んだ教材</span><b class="num">${st.titles.length}</b><small>項目</small></div>
         <div><span>受けたテスト</span><b class="num">${st.quizzes.length}</b><small>回</small></div>
         <div><span>タイピング</span><b class="num">${st.typing.n}</b><small>回${st.typing.best ? `・最高 ${st.typing.best}打/分` : ''}</small></div>
-        <div><span>${st.tasks.day}日目のタスク</span><b class="num">${st.tasks.done}</b><small>/ ${st.tasks.total}（日報の提出を含む）</small></div>
+        <div><span>${st.tasks.day}日目のタスク</span><b class="num">${st.tasks.done}</b><small>/ ${st.tasks.total}</small></div>
       </div>
       ${st.titles.length || st.quizzes.length ? `<ul class="replist">${st.titles.map(t => `<li>${esc(t)}</li>`).join('')}${st.quizzes.map(q => `<li>確認テスト：${esc(q.name)} ${q.s}点</li>`).join('')}</ul>` : ''}
       <form id="repf" class="repform">
@@ -3241,7 +3237,7 @@ a.prow:hover{border-color:var(--brand2);box-shadow:0 8px 20px -14px rgba(20,42,7
 /* 今日のタスク（ミッションカード型） */
 .mission .mhd h2 small{font-size:14px;font-weight:700;opacity:.75;margin-inline-start:8px}
 .mprog{height:6px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:12px}.mprog i{display:block;height:100%;background:var(--brand2);border-radius:inherit}
-.mission .mlist{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:760px){.mission .mlist{grid-template-columns:1fr}}
+
 .mission .mt{display:grid;line-height:1.45}.mission .mt small{font-size:11.5px;font-weight:500;opacity:.75}
 .mi.on .mt{text-decoration:none}.mi.on .mt b{text-decoration:line-through}.mission .mt b{font-weight:700}
 </style>
