@@ -2837,10 +2837,10 @@ const TASK_IC = {
 };
 const taskIcon = k => TASK_IC[k] || (k === 'rep' ? icon('office') : icon(k));
 function dayBlock(r) {
-  const di = curDay(r), tasks = dayTasks(r, di), done = tasks.filter(t => t.done).length;
-  return `<div class="mission" id="dayplan">
-      <div class="mhd"><h2>今日のタスク</h2><span>${di + 1}日目　・　${done} / ${tasks.length} クリア　・　全部クリアで +50 XP</span></div>
-      <div class="mlist">${tasks.map(t => `<a class="mi ${t.done ? 'on' : ''}" href="${t.href}"><span class="mc">${t.done ? '✓' : ''}</span><span class="mt"><b>${esc(t.t)}</b><small>${esc(t.sub)}</small></span></a>`).join('')}</div>
+  const tasks = dayTasks(r, curDay(r)), done = tasks.filter(t => t.done).length;
+  return `<div class="mission">
+      <div class="mhd"><h2>今日のタスク</h2><span>${done} / ${tasks.length} クリア　・　全部クリアで +50 XP</span></div>
+      <div class="mlist">${tasks.map(t => `<a class="mi ${t.done ? 'on' : ''}" href="${t.href}"><span class="mc">${t.done ? '✓' : ''}</span><span class="mt">${esc(t.t)}</span></a>`).join('')}</div>
     </div>`;
 }
 function bindDay() {}
@@ -3233,13 +3233,6 @@ a.prow:hover{border-color:var(--brand2);box-shadow:0 8px 20px -14px rgba(20,42,7
 .dsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
 .dsum>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px}.dsum span{font-size:13px;color:var(--mute)}.dsum small{font-size:12px;color:var(--mute)}
 .dsum .dbar2{margin:4px 0}
-
-/* 今日のタスク（ミッションカード型） */
-.mission .mhd h2 small{font-size:14px;font-weight:700;opacity:.75;margin-inline-start:8px}
-.mprog{height:6px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:12px}.mprog i{display:block;height:100%;background:var(--brand2);border-radius:inherit}
-
-.mission .mt{display:grid;line-height:1.45}.mission .mt small{font-size:11.5px;font-weight:500;opacity:.75}
-.mi.on .mt{text-decoration:none}.mi.on .mt b{text-decoration:line-through}.mission .mt b{font-weight:700}
 </style>
 </body>
 </html>
