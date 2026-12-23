@@ -1605,8 +1605,8 @@ const BADGES = [
   {id: 'manner', n: 'マナー上手', d: '基本・敬語・電話・来客を修了', c: 'mint', t: c => c.manner},
   {id: 'half', n: '折り返し地点', d: '半分の分野を修了した', c: 'coral', t: c => c.passedN >= Math.ceil(MODS.length / 2)},
   {id: 'all', n: '全分野修了', d: 'すべての分野を修了した', c: 'gold', t: c => c.passedN === MODS.length},
-  {id: 'streak3', n: '3日連続', d: '3日続けて学習した', c: 'mint', t: c => c.streak >= 3},
-  {id: 'streak7', n: '7日連続', d: '7日続けて学習した', c: 'gold', t: c => c.streak >= 7},
+  ...(ONB ? [] : [{id: 'streak3', n: '3日連続', d: '3日続けて学習した', c: 'mint', t: c => c.streak >= 3}]),
+  ...(ONB ? [] : [{id: 'streak7', n: '7日連続', d: '7日続けて学習した', c: 'gold', t: c => c.streak >= 7}]),
   {id: 'mission', n: 'ミッション達成', d: '今日のミッションを全部クリア', c: 'coral', t: c => c.mis >= 1},
   {id: 'type1', n: 'タイピングデビュー', d: 'タイピングに挑戦した', c: 'mint', t: c => c.ty >= 1},
   {id: 'type150', n: '即戦力タイピスト', d: `${CONFIG.GOAL}打/分を達成`, c: 'coral', t: c => c.best >= CONFIG.GOAL},
@@ -2899,7 +2899,7 @@ function viewHomeOnb() {
         <div class="lvbox">
           <div class="lvring">${ring(lv.pct)}<small>Lv</small><b class="num">${lv.i + 1}</b></div>
           <div class="lvtxt"><b>${esc(lv.name)}</b><span>${lv.nxt ? `次のレベルまで ${lv.nxt - lv.x} XP` : '最高レベルに到達'}</span><div class="xpbar"><i style="width:${lv.pct}%"></i></div></div>
-          <div class="streak ${streak ? 'on' : ''}" title="連続学習日数">${flame()}<b class="num">${streak}</b><small>日連続</small></div>
+          <div class="streak today" title="今日の研修時間"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b class="num">${fmtH((me.days || {})[d] || 0)}</b><small>今日 / ${CONFIG.DAY_HOURS}h</small></div>
         </div>
         <div class="row">${next ? `<a class="btn" href="#m-${next.id}">続きから：${esc(next.short)}</a>` : `<a class="btn" href="#certificate">修了証を受け取る</a>`}<a class="btn ghost" href="#report">今日の日報</a></div>
       </div>
@@ -3233,6 +3233,7 @@ a.prow:hover{border-color:var(--brand2);box-shadow:0 8px 20px -14px rgba(20,42,7
 .dsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
 .dsum>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px}.dsum span{font-size:13px;color:var(--mute)}.dsum small{font-size:12px;color:var(--mute)}
 .dsum .dbar2{margin:4px 0}
+.streak.today svg{fill:none;color:var(--brand)}.streak.today small{white-space:nowrap}
 </style>
 </body>
 </html>
