@@ -3782,7 +3782,7 @@ function curDay(r) {
   return Math.min(ds.length, DAYPLAN.length - 1);
 }
 /* 今日のタスク：その日に「何個・何回」やったかで数える（1日 8 時間ぶん） */
-const DAILY = {read: Math.ceil(MODS.reduce((a, m) => a + m.sections.length, 0) / 3), answer: 40, typing: 5};
+const DAILY = {read: Math.ceil(MODS.reduce((a, m) => a + m.sections.length, 0) / 3), answer: 40, xl: 5, typing: 5};
 function dayTasks(r, di) {
   const date = dayDates(r)[di], on = t => !!(date && t && dstr(new Date(t)) === date);
   const reads = Object.values(r.read || {}).filter(on).length, unread = MODS.reduce((a, m) => a + m.sections.filter((_, i) => !(r.read || {})[m.id + '-' + i]).length, 0);
@@ -3793,6 +3793,8 @@ function dayTasks(r, di) {
   return [
     {t: `教材を${nR}項目読む`, sub: `${Math.min(reads, nR)} / ${nR} 項目`, href: '#m-' + nextMod, done: reads >= nR || unread === 0 && reads > 0},
     {t: `テストか復習で${DAILY.answer}問解く`, sub: `${Math.min(ans, DAILY.answer)} / ${DAILY.answer} 問`, href: wrong ? '#review' : '#m-' + nextMod, done: ans >= DAILY.answer},
+    (() => { const xd = XL.filter(t => on(((r.xl || {})[t.id] || {}).done)).length, xleft = XL.filter(t => !((r.xl || {})[t.id] || {}).done).length, nX = Math.max(1, Math.min(DAILY.xl, xd + xleft)), nt = XL.find(t => !((r.xl || {})[t.id] || {}).done);
+      return {t: `Excel実技を${nX}課題クリア`, sub: `${Math.min(xd, nX)} / ${nX} 課題`, href: nt ? '#xl-' + nt.id : '#xl', done: xd >= nX || xleft === 0 && xd > 0}; })(),
     {t: `タイピングを${DAILY.typing}回`, sub: `${Math.min(ty, DAILY.typing)} / ${DAILY.typing} 回`, href: '#typing', done: ty >= DAILY.typing}
   ];
 }
