@@ -2787,7 +2787,7 @@ function planRows(r, link = true) {
       <span class="cic">${it.mod ? icon(it.id) : TASK_IC[it.id === 'typing' ? 'ty' : 'rv']}</span>
       <span class="pname"><b>${esc(it.name)}</b><small>${st ? (done ? `修了・最高 ${st.best}点` : st.tries ? `テスト最高 ${st.best}点` : `教材 ${st.read}/${st.total}`) : it.id === 'review' ? `まちがえたまま ${Object.values(r.qs || {}).filter(q => q.n && !q.l).length} 問` : (r.typing || []).length ? `最高 ${Math.max(...r.typing.map(t => t.kpm))} 打/分` : '未挑戦'}</small></span>
       <span class="ptrack" style="--w:${(it.h / maxH * 100).toFixed(1)}%"><i style="width:${pct.toFixed(1)}%"></i></span>
-      <span class="phrs"><b class="num">${fmtH(act)}</b> / ${it.h} 時間</span>
+      <span class="phrs"><b class="num">${act < 60 ? Math.round(act) + '分' : fmtH(act) + '時間'}</b> / ${it.h}時間</span>
       ${done ? '<span class="stamp sm">修了</span>' : '<span></span>'}
     </${tag}>`; }).join('')}</div>`;
 }
