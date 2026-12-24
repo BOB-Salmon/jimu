@@ -2162,8 +2162,8 @@ function setStatus(s) {
 
 /* 学習時間の記録（操作がある間だけ30秒ごとに加算） */
 let lastAct = Date.now(), tDirty = false;
-['keydown', 'pointerdown', 'scroll', 'touchstart'].forEach(e => addEventListener(e, () => { lastAct = Date.now(); }, {passive: true}));
-const IDLE_MS = ONB ? 180000 : 90000;   // 入社後版は長めの読み込みも数える
+['keydown', 'pointerdown', 'scroll', 'touchstart', 'mousemove', 'wheel'].forEach(e => addEventListener(e, () => { lastAct = Date.now(); }, {passive: true}));
+const IDLE_MS = ONB ? 300000 : 90000;   // 入社後版は長めの読み込みも数える
 const areaOf = () => { const h = location.hash.slice(1); if (h.startsWith('m-')) return h.slice(2); if (h === 'typing') return 'typing'; if (h === 'review') return 'review'; return 'other'; };
 setInterval(() => {
   if (!me || document.hidden || Date.now() - lastAct > IDLE_MS || location.hash === '#teacher') return;
@@ -2681,13 +2681,14 @@ function viewModule(m) {
       <button class="readbtn ${rd ? 'on' : ''}" data-k="${m.id}-${i}">${rd ? '理解した ✓' : '理解した　+10 XP'}</button>
     </article>`; }).join('')}
     <div class="quizcta" id="quiz">
-      <div><h2>確認テスト</h2><p>${m.quiz.length}問・${CONFIG.PASS}点以上で修了スタンプ（+50 XP）。満点なら +30 XP。${s.tries ? `<br>最高 <b>${s.best}点</b>（${s.tries}回受験）` : ''}</p></div>
+      <div><h2>確認テスト</h2><p>${ONB ? `${Math.min(QUIZ_N, m.quiz.length)}問（${m.quiz.length}問の中から毎回ちがう問題）` : m.quiz.length + '問'}・${CONFIG.PASS}点以上で修了スタンプ（+50 XP）。満点なら +30 XP。${s.tries ? `<br>最高 <b>${s.best}点</b>（${s.tries}回受験）` : ''}</p></div>
       <button class="btn" id="startq">${s.passed ? 'もう一度挑戦する' : 'テストに挑戦する'}</button>
     </div>
     <nav class="pn">${prev ? `<a href="#m-${prev.id}">← ${esc(prev.short)}</a>` : '<span></span>'}${nxt ? `<a href="#m-${nxt.id}">${esc(nxt.short)} →</a>` : '<a href="#typing">タイピング →</a>'}</nav>
   </section>`;
   $$('.toc button').forEach(a => a.onclick = () => { const g = a.dataset.go; $(g === 'quiz' ? '#quiz' : '#s' + g).scrollIntoView({behavior: 'smooth'}); });
   $$('.readbtn').forEach(b => b.onclick = () => {
+    if (b.classList.contains('lock')) return;
     const k = b.dataset.k, i = +k.split('-')[1];
     if (me.read[k]) delete me.read[k]; else me.read[k] = Date.now();
     const on = !!me.read[k];
@@ -2698,13 +2699,15 @@ function viewModule(m) {
     $('#mring').innerHTML = `${ring(ns.p * 100)}<b class="num">${rnd(ns.p * 100)}%</b><small>${ns.passed ? '修了' : '進捗'}</small>${stars(ns.best)}`;
     if (on) {
       markMission('r');
+      if (ONB) gateQuiz(m);
       if (ns.read === ns.total) { xpPop(10, 'すべて読みました！テストに挑戦しよう'); setTimeout(() => { const q = $('#quiz'); if (q) q.scrollIntoView({behavior: 'smooth', block: 'center'}); }, 900); }
       else xpPop(10);
     }
     save(); setTimeout(checkRewards, 400);
   });
   mountPrac(); mountPrio(); mountPhish(); mountWork();
-  $('#startq').onclick = () => runQuiz(m.quiz.map((_, qi) => ({m, qi})), {
+  if (ONB) { gateRead(m); gateQuiz(m); }
+  $('#startq').onclick = () => { if ($('#startq').classList.contains('lock')) return; runQuiz(ONB ? shuffle(m.quiz.map((_, qi) => ({m, qi}))).slice(0, QUIZ_N) : m.quiz.map((_, qi) => ({m, qi})), {
     title: m.name, mod: m,
     done(score) {
       const q = me.quiz[m.id] ||= {best: 0, tries: 0};
@@ -2716,7 +2719,7 @@ function viewModule(m) {
       return {newPass: !was.passed && score >= CONFIG.PASS, newPerfect: !was.perfect && score === 100};
     },
     back: '#m-' + m.id
-  });
+  }); };
 }
 
 /* ===== Excel練習（ミニシート） ===== */
@@ -3834,6 +3837,44 @@ function mountWork() {
 }
 const WORK_KEYS = () => { const ks = []; MODS.forEach(m => m.sections.forEach(s => { for (const x of s.b.matchAll(/data-w="([^"]+)"/g)) ks.push({k: x[1], m, h: s.h, q: (s.b.slice(x.index).match(/<p class="wkq"><span class="wtag">ワーク<\/span>([\s\S]*?)<\/p>/) || [, ''])[1]}); })); return ks; };
 
+/* ===== 早送り防止（入社後版）：読む時間・ワーク・テストの順番 ===== */
+const QUIZ_N = 10;
+const needSec = x => Math.max(20, Math.min(150, Math.round(x.b.replace(/<[^>]+>/g, '').length / 8)));
+let gateTimer = null;
+function gateRead(m) {
+  clearInterval(gateTimer);
+  const vis = new Set();
+  const io = new IntersectionObserver(es => es.forEach(e => { e.isIntersecting ? vis.add(e.target.id) : vis.delete(e.target.id); }), {threshold: 0.15});
+  $$('.lesson').forEach(a => io.observe(a));
+  const here = '#m-' + m.id;
+  const tick = add => {
+    if (location.hash !== here) { clearInterval(gateTimer); io.disconnect(); return; }
+    me.rt ||= {};
+    m.sections.forEach((x, i) => {
+      const k = m.id + '-' + i, b = $(`.readbtn[data-k="${k}"]`); if (!b) return;
+      if (me.read[k]) { b.classList.remove('lock'); return; }
+      const active = add && !document.hidden && Date.now() - lastAct < IDLE_MS && vis.has('s' + i);
+      if (active) { me.rt[k] = (me.rt[k] || 0) + 1; tDirty = true; }
+      const left = needSec(x) - (me.rt[k] || 0);
+      const tas = $$('#s' + i + ' .work textarea'), empty = tas.filter(t => t.value.trim().length < 10).length;
+      let lab = '';
+      if (left > 0) lab = `読んでいます…　あと ${left} 秒`;
+      else if (empty) lab = `ワークを書くと押せます（あと ${empty} つ）`;
+      b.classList.toggle('lock', !!lab);
+      b.textContent = lab || '理解した　+10 XP';
+    });
+  };
+  tick(false);
+  gateTimer = setInterval(() => tick(true), 1000);
+}
+function gateQuiz(m) {
+  const b = $('#startq'); if (!b) return;
+  const st = modStat(me, m), left = st.total - st.read;
+  b.classList.toggle('lock', left > 0);
+  if (left > 0) b.textContent = `教材をすべて読むと受けられます（あと ${left} 項目）`;
+  else b.textContent = st.passed ? 'もう一度挑戦する' : 'テストに挑戦する';
+}
+
 /* ===== 起動 ===== */
 route();
 syncMe();
@@ -4006,6 +4047,9 @@ a.prow:hover{border-color:var(--brand2);box-shadow:0 8px 20px -14px rgba(20,42,7
 .case details{margin-top:6px}.case summary{cursor:pointer;font-weight:700;color:var(--brandink);font-size:14px}
 .case details[open] summary{margin-bottom:6px}.case details p{margin:6px 0;padding:10px 14px;background:var(--bg);border-radius:10px}
 .wlist summary{cursor:pointer;font-weight:700;color:var(--brandink)}.wqq{font-size:13px;color:var(--mute)}
+.readbtn.lock{border-style:dashed;border-color:var(--line);color:var(--mute);cursor:not-allowed;background:var(--panel2)}
+.readbtn.lock:active{transform:none}
+#startq.lock{background:var(--panel2);color:var(--mute);box-shadow:none;cursor:not-allowed;border:1.5px dashed var(--line)}
 </style>
 </body>
 </html>
