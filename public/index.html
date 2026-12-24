@@ -45,7 +45,7 @@ body[data-view=teacher] #nav{display:none}
 </style>
 <header class="top"><div class="wrap">
   <a class="brand" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="#0f8f7e"/><path d="M11 13h18M11 20h12M11 27h8" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M23 27.5l3.2 3.2 6.3-7.2" fill="none" stroke="#bdf0e6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>新入社員研修<small>事務職コース</small></span></a>
-  <nav id="nav"><a href="#home">ホーム</a><a href="#report">日報</a><a href="#typing">タイピング</a><a href="#review">復習</a></nav>
+  <nav id="nav"><a href="#home">ホーム</a><a href="#report">日報</a><a href="#xl">Excel実技</a><a href="#typing">タイピング</a><a href="#review">復習</a></nav>
   <div class="who"><span id="lvchip"></span><span id="who"></span><span id="status"></span></div>
 </div></header>
 
@@ -1905,6 +1905,223 @@ Object.entries(PRACTICE).forEach(([id, s]) => { if (EXTRA[id]) EXTRA[id].section
 /* ===== 追加教材をそれぞれの分野に足す ===== */
 MODS.forEach(m => { const x = EXTRA[m.id]; if (x) { m.sections.push(...x.sections); m.quiz.push(...x.quiz); } });
 
+/* Excel実技課題のデータ（固定） */
+const XLD = {"t1": [["コピー用紙A4（500枚×5冊）", 2480, 3], ["ボールペン黒（10本）", 980, 6], ["ボールペン赤（10本）", 980, 10], ["付箋（大）", 420, 5], ["クリアファイル（100枚）", 1650, 3], ["ホチキス針（1000本×5）", 380, 8], ["ガムテープ", 260, 10], ["封筒 長形3号（100枚）", 720, 5], ["封筒 角形2号（100枚）", 1480, 2], ["トナー（黒）", 12800, 1], ["電池 単3（20本）", 1180, 8], ["ファイル（A4・10冊）", 2350, 1], ["修正テープ（10個）", 1890, 1], ["消しゴム（10個）", 560, 2], ["はさみ", 390, 6]], "t2": [["2026/12/02", "田中 さくら", "取引先（渋谷）", 170, ""], ["2026/12/02", "鈴木 結衣", "税務署（品川）", 200, "○"], ["2026/12/04", "佐藤 葵", "□□工業（川崎）", 410, "○"], ["2026/12/04", "高橋 美咲", "□□工業（川崎）", 410, ""], ["2026/12/04", "佐藤 葵", "△△銀行（大手町）", 180, "○"], ["2026/12/06", "鈴木 結衣", "取引先（渋谷）", 170, "○"], ["2026/12/07", "鈴木 結衣", "取引先（渋谷）", 170, "○"], ["2026/12/07", "田中 さくら", "取引先（渋谷）", 170, "○"], ["2026/12/09", "鈴木 結衣", "××物流（横浜）", 480, "○"], ["2026/12/09", "高橋 美咲", "××物流（横浜）", 480, "○"], ["2026/12/10", "鈴木 結衣", "税務署（品川）", 200, ""], ["2026/12/10", "鈴木 結衣", "取引先（渋谷）", 170, "○"], ["2026/12/12", "田中 さくら", "△△銀行（大手町）", 180, ""], ["2026/12/14", "高橋 美咲", "□□工業（川崎）", 410, "○"], ["2026/12/16", "田中 さくら", "取引先（渋谷）", 170, ""], ["2026/12/17", "田中 さくら", "□□工業（川崎）", 410, "○"], ["2026/12/18", "田中 さくら", "税務署（品川）", 200, "○"], ["2026/12/20", "田中 さくら", "□□工業（川崎）", 410, "○"], ["2026/12/24", "高橋 美咲", "××物流（横浜）", 480, "○"], ["2026/12/26", "鈴木 結衣", "□□工業（川崎）", 410, "○"]], "t3": [["2026/10/01", "○○商事", "納品"], ["2026/10/03", "○○商事", "書類の受け取り"], ["2026/10/06", "□□工業", "契約手続き"], ["2026/10/16", "××物流", "契約手続き"], ["2026/10/17", "□□工業", "見積の説明"], ["2026/10/18", "□□工業", "見積の説明"], ["2026/10/20", "□□工業", "納品"], ["2026/10/23", "××物流", "契約手続き"], ["2026/10/24", "××物流", "契約手続き"], ["2026/10/27", "○○商事", "契約手続き"], ["2026/10/29", "☆☆システム", "打ち合わせ"], ["2026/10/30", "○○商事", "定期訪問"], ["2026/11/03", "□□工業", "打ち合わせ"], ["2026/11/04", "○○商事", "定期訪問"], ["2026/11/06", "☆☆システム", "見積の説明"], ["2026/11/07", "□□工業", "打ち合わせ"], ["2026/11/09", "☆☆システム", "打ち合わせ"], ["2026/11/13", "☆☆システム", "打ち合わせ"], ["2026/11/14", "○○商事", "定期訪問"], ["2026/11/21", "☆☆システム", "打ち合わせ"], ["2026/11/22", "××物流", "定期訪問"], ["2026/11/23", "☆☆システム", "定期訪問"], ["2026/11/25", "○○商事", "書類の受け取り"], ["2026/11/27", "☆☆システム", "書類の受け取り"], ["2026/11/28", "☆☆システム", "定期訪問"], ["2026/12/01", "××物流", "見積の説明"], ["2026/12/07", "☆☆システム", "打ち合わせ"], ["2026/12/18", "☆☆システム", "契約手続き"], ["2026/12/22", "□□工業", "見積の説明"], ["2026/12/24", "☆☆システム", "書類の受け取り"], ["2026/12/26", "☆☆システム", "納品"], ["2026/12/28", "☆☆システム", "契約手続き"]], "t4": [[1001, "松本 杏", "営業部  "], [1002, "吉田 真央", "人事部  "], [1003, "木村 拓海", "経理部"], [1004, "伊藤 結衣", "人事部"], [1005, "伊藤 千尋", " 総務部"], [1006, "佐々木 拓海", "経理部 "], [1007, "佐藤 さくら", "営業部"], [1008, "小林 遥", "経理部"], [1009, "小林 翔太", " 営業部"], [1010, "佐藤 美咲", "営業部"], [1011, "小林 真央", "営業部  "], [1012, "渡辺 陽菜", "経理部"], [1013, "小川 葵", "営業部"], [1014, "前田 悠斗", "経理部  "], [1015, "山田 葵", " 経理部"], [1016, "松本 拓海", "総務部"], [1017, "松本 愛", "人事部"], [1018, "田中 奈々", "人事部"], [1019, "渡辺 大輝", " 人事部"], [1020, "吉田 美月", " 経理部"], [1021, "田中 七海", "総務部  "], [1022, "山本 拓海", " 営業部  "], [1023, "石川 莉子", " 経理部"], [1024, "佐藤 花音", "経理部"], [1025, "林 奈々", "総務部"], [1026, "清水 健太", "総務部"], [1027, "前田 健太", "営業部"], [1028, "阿部 愛", "人事部  "], [1029, "加藤 千尋", "経理部  "], [1030, "田中 真央", "経理部 "]], "t5": [["ミネラルウォーター（24本）", 1980, 1, "8%"], ["コーヒー豆（500g）", 1580, 4, "8%"], ["紙コップ（100個）", 480, 3, "10%"], ["お菓子詰め合わせ", 2600, 5, "8%"], ["ティッシュ（5箱）", 398, 5, "10%"], ["ゴミ袋（50枚）", 350, 2, "10%"], ["緑茶ティーバッグ（50袋）", 880, 6, "8%"], ["食器用洗剤", 248, 5, "10%"], ["スポンジ（5個）", 300, 2, "10%"], ["砂糖スティック（100本）", 520, 5, "8%"], ["割り箸（100膳）", 280, 6, "10%"], ["ハンドソープ", 430, 6, "10%"]], "t6": [["2026/11/02", "総務部", "会議費", 3530], ["2026/11/03", "営業部", "通信費", 3240], ["2026/11/04", "人事部", "消耗品費", 8190], ["2026/11/05", "人事部", "消耗品費", 11720], ["2026/11/06", "総務部", "消耗品費", 14980], ["2026/11/06", "人事部", "消耗品費", 11210], ["2026/11/07", "総務部", "消耗品費", 5030], ["2026/11/08", "総務部", "会議費", 7260], ["2026/11/08", "経理部", "会議費", 7150], ["2026/11/09", "経理部", "通信費", 3650], ["2026/11/10", "営業部", "交通費", 1170], ["2026/11/10", "人事部", "通信費", 5960], ["2026/11/13", "総務部", "交通費", 1920], ["2026/11/14", "総務部", "交通費", 2320], ["2026/11/15", "人事部", "通信費", 5430], ["2026/11/15", "経理部", "交通費", 430], ["2026/11/16", "人事部", "会議費", 9910], ["2026/11/17", "経理部", "消耗品費", 13310], ["2026/11/17", "総務部", "通信費", 1740], ["2026/11/17", "営業部", "交通費", 1310], ["2026/11/18", "人事部", "消耗品費", 10150], ["2026/11/19", "営業部", "消耗品費", 11560], ["2026/11/19", "営業部", "消耗品費", 14930], ["2026/11/20", "営業部", "通信費", 2220], ["2026/11/21", "総務部", "会議費", 11420], ["2026/11/21", "人事部", "会議費", 10840], ["2026/11/23", "人事部", "交通費", 2270], ["2026/11/23", "人事部", "通信費", 2120], ["2026/11/24", "総務部", "通信費", 7010], ["2026/11/24", "総務部", "通信費", 6260], ["2026/11/25", "経理部", "交通費", 2820], ["2026/11/26", "人事部", "消耗品費", 1480], ["2026/11/27", "経理部", "通信費", 2520], ["2026/11/27", "経理部", "通信費", 1500], ["2026/11/27", "総務部", "交通費", 2750], ["2026/11/27", "総務部", "消耗品費", 4330], ["2026/11/28", "総務部", "会議費", 10880], ["2026/11/29", "営業部", "会議費", 10790], ["2026/11/30", "総務部", "会議費", 1860], ["2026/11/30", "人事部", "交通費", 2260]], "t7": [["中村 莉子", 91, 82], ["松本 遥", 56, 54], ["阿部 美月", 50, 56], ["渡辺 大輝", 98, 59], ["池田 健太", 56, 59], ["橋本 拓海", 56, 70], ["小林 杏", 59, 94], ["木村 玲奈", 59, 86], ["林 健太", 57, 72], ["佐藤 彩花", 61, 61], ["中村 優花", 97, 52], ["清水 真央", 84, 93], ["松本 莉子", 58, 81], ["石川 千尋", 84, 54], ["池田 楓", 72, 81], ["森 杏", 58, 99], ["清水 舞", 90, 47], ["山口 悠斗", 79, 55], ["山田 美咲", 70, 46], ["前田 優花", 48, 57], ["小林 美月", 72, 80], ["中村 さくら", 61, 51], ["林 杏", 87, 78], ["田中 遥", 81, 58], ["橋本 遥", 98, 88]], "t8m": [["A-101", "コピー用紙A4", 2480], ["A-102", "コピー用紙A3", 3980], ["B-201", "ボールペン黒", 98], ["B-202", "シャープペン", 150], ["C-301", "クリアファイル", 22], ["C-302", "フラットファイル", 85], ["D-401", "付箋", 140], ["D-402", "ふせん（大）", 230], ["E-501", "トナー黒", 12800], ["E-502", "トナーカラー", 15800]], "t8": [["O-1001", "D-402", 20], ["O-1002", "D-401", 5], ["O-1003", "C-301", 10], ["O-1004", "A-102", 1], ["O-1005", "B-202", 5], ["O-1006", "E-502", 30], ["O-1007", "B-201", 2], ["O-1008", "C-301", 10], ["O-1009", "B-201", 2], ["O-1010", "E-502", 2], ["O-1011", "D-401", 10], ["O-1012", "C-301", 50], ["O-1013", "D-401", 3], ["O-1014", "A-102", 1], ["O-1015", "D-402", 20], ["O-1016", "B-202", 1], ["O-1017", "D-402", 5], ["O-1018", "A-101", 1], ["O-1019", "E-501", 3], ["O-1020", "C-302", 5]], "t9": [["加藤 大輝", "2015/11/26"], ["岡田 千尋", "1997/08/07"], ["山田 美月", "2004/05/18"], ["小川 千尋", "2006/11/05"], ["渡辺 美咲", "2021/06/07"], ["林 拓海", "2012/01/27"], ["伊藤 美咲", "2025/03/29"], ["山本 葵", "2015/12/03"], ["岡田 さくら", "2014/05/01"], ["前田 優花", "2022/07/31"], ["森 奈々", "2013/07/10"], ["佐々木 陽菜", "2020/01/29"], ["松本 美月", "2020/07/25"], ["岡田 七海", "2002/07/18"], ["伊藤 美月", "2021/06/23"], ["佐々木 真央", "1998/01/01"], ["山崎 悠斗", "1997/04/03"], ["山口 大輝", "2013/08/20"], ["山田 彩花", "2016/01/22"], ["前田 奈々", "2012/08/12"]], "t10": [["INV-101", "××物流", "2026/12/01", 223800], ["INV-102", "◇◇印刷", "2026/12/25", 347300], ["INV-103", "○○商事", "2027/01/17", 187400], ["INV-104", "◇◇印刷", "2027/01/11", 368500], ["INV-105", "□□工業", "2026/12/17", 315800], ["INV-106", "××物流", "2027/01/29", 397600], ["INV-107", "△△銀行", "2026/12/13", 43900], ["INV-108", "○○商事", "2026/12/20", 168100], ["INV-109", "××物流", "2026/11/24", 429700], ["INV-110", "◇◇印刷", "2026/12/03", 232100], ["INV-111", "◇◇印刷", "2026/12/13", 35300], ["INV-112", "△△銀行", "2027/01/01", 456800], ["INV-113", "××物流", "2026/12/22", 71300], ["INV-114", "××物流", "2027/01/11", 146000], ["INV-115", "△△銀行", "2027/01/09", 426300]], "t11": [["4月", 50, 20], ["5月", 55, 40], ["6月", 55, 48], ["7月", 23, 49], ["8月", 33, 55], ["9月", 39, 45], ["10月", 37, 36], ["11月", 31, 22], ["12月", 28, 48], ["1月", 36, 36], ["2月", 51, 44], ["3月", 48, 30]], "t12": [["コピー用紙A4（箱）", 8, 10, 10, 2480], ["トナー黒", 2, 2, 3, 12800], ["ボールペン黒（箱）", 4, 5, 10, 980], ["付箋（パック）", 12, 10, 20, 420], ["クリアファイル（袋）", 3, 5, 10, 1650], ["封筒 長形3号（箱）", 1, 2, 5, 720], ["封筒 角形2号（箱）", 3, 2, 5, 1480], ["ガムテープ", 6, 4, 12, 260], ["電池 単3（パック）", 2, 3, 6, 1180], ["ホチキス針（箱）", 5, 3, 10, 380], ["ゴミ袋（パック）", 2, 4, 10, 350], ["紙コップ（袋）", 7, 5, 10, 480], ["ティッシュ（5箱）", 3, 6, 6, 398], ["ハンドソープ", 4, 3, 6, 430], ["修正テープ（箱）", 1, 2, 4, 1890]], "t13": [["P-01", "A4コピー用紙", 2480, 50, 50], ["P-02", "A3コピー用紙", 3980, 3, 3], ["P-03", "ボールペン", 98, 3, 3], ["P-04", "クリアファイル", 22, 3, 1], ["P-05", "付箋", 140, 1, 1], ["P-06", "トナー黒", 12800, 3, 3], ["P-07", "封筒", 720, 5, 5], ["P-08", "ガムテープ", 260, 3, 3], ["P-09", "電池", 1180, 50, 50], ["P-10", "ファイル", 235, 11, 1], ["P-11", "はさみ", 390, 9, 10], ["P-12", "消しゴム", 56, 50, 50], ["P-13", "修正テープ", 189, 10, 10], ["P-14", "ホチキス", 780, 5, 3], ["P-15", "カッター", 330, 10, 10]], "t14": [["池田 悠斗", 12, 3, 3], ["山口 さくら", 18, 2, 1], ["池田 彩花", 18, 4, 3], ["森 陽菜", 12, 3, 6], ["阿部 愛", 12, 4, 0], ["小川 大輝", 12, 0, 3], ["高橋 拓海", 18, 4, 2], ["岡田 花音", 12, 5, 4], ["渡辺 さくら", 16, 3, 3], ["木村 奈々", 12, 2, 0], ["山本 拓海", 14, 3, 4], ["山口 千尋", 16, 2, 1], ["山崎 葵", 10, 4, 2], ["岡田 舞", 20, 5, 5], ["山口 美咲", 10, 0, 0], ["加藤 拓海", 14, 0, 0], ["山口 舞", 20, 4, 2], ["佐藤 杏", 18, 0, 1]], "t15": [[1, "経理部", 5, "はい"], [2, "経理部", 1, "いいえ"], [3, "総務部", 1, "いいえ"], [4, "経理部", 5, "はい"], [5, "人事部", 3, "いいえ"], [6, "営業部", 4, "はい"], [7, "人事部", 4, "はい"], [8, "営業部", 1, "いいえ"], [9, "営業部", 3, "はい"], [10, "総務部", 4, "はい"], [11, "営業部", 2, "いいえ"], [12, "経理部", 4, "はい"], [13, "経理部", 2, "いいえ"], [14, "営業部", 3, "いいえ"], [15, "営業部", 2, "いいえ"], [16, "総務部", 2, "いいえ"], [17, "経理部", 5, "いいえ"], [18, "経理部", 4, "はい"], [19, "総務部", 4, "はい"], [20, "営業部", 4, "いいえ"], [21, "人事部", 4, "いいえ"], [22, "営業部", 5, "はい"], [23, "営業部", 5, "はい"], [24, "総務部", 3, "いいえ"], [25, "営業部", 5, "はい"], [26, "営業部", 3, "いいえ"], [27, "営業部", 3, "いいえ"], [28, "人事部", 2, "いいえ"], [29, "人事部", 4, "はい"], [30, "経理部", 4, "はい"], [31, "人事部", 4, "はい"], [32, "経理部", 4, "はい"], [33, "営業部", 4, "いいえ"], [34, "総務部", 4, "はい"], [35, "営業部", 4, "はい"], [36, "営業部", 4, "はい"], [37, "総務部", 3, "いいえ"], [38, "営業部", 4, "はい"], [39, "経理部", 3, "いいえ"], [40, "人事部", 4, "はい"], [41, "総務部", 4, "はい"], [42, "営業部", 2, "いいえ"], [43, "営業部", 4, "はい"], [44, "営業部", 4, "はい"], [45, "営業部", 4, "はい"], [46, "経理部", 5, "いいえ"], [47, "総務部", 5, "はい"], [48, "総務部", 2, "いいえ"], [49, "総務部", 4, "いいえ"], [50, "人事部", 5, "はい"]]};
+
+/* ===== Excel実技課題（入社後版）：データをExcelに貼り付けて集計し、答えの数字を入れると自動採点 ===== */
+const yen = n => Number(n).toLocaleString('ja-JP');
+const r1 = v => Math.round(v * 10 + 1e-9) / 10;
+const sum = a => a.reduce((x, y) => x + y, 0);
+const argmax = (obj) => Object.entries(obj).sort((a, b) => b[1] - a[1])[0][0];
+const pd = s => { const [y, m, d] = s.split('/').map(Number); return new Date(y, m - 1, d); };
+const ymd = d => `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}`;
+const eom = (s, k) => { const d = pd(s); return new Date(d.getFullYear(), d.getMonth() + k + 1, 0); };
+const years = (s, base) => { const a = pd(s), b = pd(base); let y = b.getFullYear() - a.getFullYear(); if (b.getMonth() < a.getMonth() || b.getMonth() === a.getMonth() && b.getDate() < a.getDate()) y--; return y; };
+const groupSum = (rows, k, v) => rows.reduce((o, r) => (o[k(r)] = (o[k(r)] || 0) + v(r), o), {});
+
+const XL = [
+  {id: 't1', day: 1, min: 25, title: '備品の発注表を作る', fn: ['掛け算（=B2*C2）', 'SUM', 'MAX', 'COUNTIF', '桁区切り'],
+    scene: '総務部で毎月の備品をまとめて発注します。品名・単価・数量のデータから、発注表を完成させてください。',
+    cols: ['品名', '単価', '数量'], rows: () => XLD.t1,
+    steps: ['データをExcelのA1に貼り付ける', 'D1に「金額」と入力し、D2に =B2*C2 を入れて最後の行までコピー', '最後の行の下に「合計」と =SUM() を入れる', '単価・金額の列に桁区切り（1,000）を設定し、表に罫線を引く', '印刷プレビューで1ページに収まるか確認する'],
+    qs: [
+      {q: '発注金額の合計は何円ですか？', unit: '円', ans: () => sum(XLD.t1.map(r => r[1] * r[2]))},
+      {q: '金額がいちばん大きい品名は？（そのままコピーして貼り付けてOK）', kind: 'text', ans: () => XLD.t1.slice().sort((a, b) => b[1] * b[2] - a[1] * a[2])[0][0]},
+      {q: '金額が5,000円以上の品目はいくつありますか？', unit: '品目', ans: () => XLD.t1.filter(r => r[1] * r[2] >= 5000).length}]},
+  {id: 't2', day: 1, min: 25, title: '交通費を精算する', fn: ['IF', 'SUM', 'SUMIF', 'COUNTIF'],
+    scene: '12月の交通費の申請をまとめました。「往復」に○がある行は、片道運賃の2倍を支払います。',
+    cols: ['日付', '氏名', '行き先', '片道運賃', '往復'], rows: () => XLD.t2,
+    steps: ['データを貼り付け、F1に「支払額」と入力', 'F2に =IF(E2="○",D2*2,D2) を入れてコピー', '合計を出す', '氏名ごとの合計は =SUMIF(B:B,"佐藤 葵",F:F) で出せる'],
+    qs: [
+      {q: '支払額の合計は何円ですか？', unit: '円', ans: () => sum(XLD.t2.map(r => r[3] * (r[4] === '○' ? 2 : 1)))},
+      {q: '佐藤 葵さんの支払額の合計は何円ですか？', unit: '円', ans: () => sum(XLD.t2.filter(r => r[1] === '佐藤 葵').map(r => r[3] * (r[4] === '○' ? 2 : 1)))},
+      {q: '往復の申請は何件ありますか？', unit: '件', ans: () => XLD.t2.filter(r => r[4] === '○').length}]},
+  {id: 't3', day: 1, min: 25, title: '来客記録を並べ替えて数える', fn: ['並べ替え', 'フィルター', 'COUNTIF'],
+    scene: '10月〜12月の来客記録です。上司から「11月は何件？　いちばんよく来た会社は？」と聞かれました。',
+    cols: ['日付', '会社名', '用件'], rows: () => XLD.t3,
+    steps: ['データを貼り付け、会社名で並べ替えてみる', 'フィルターで11月だけを表示し、件数を数える（画面下のステータスバーにも件数が出る）', 'E列に会社名の一覧を作り、=COUNTIF(B:B,E2) で会社ごとの件数を出す'],
+    qs: [
+      {q: '11月の来客は何件ですか？', unit: '件', ans: () => XLD.t3.filter(r => r[0].startsWith('2026/11')).length},
+      {q: 'いちばん多く来た会社名は？', kind: 'text', ans: () => argmax(groupSum(XLD.t3, r => r[1], () => 1))},
+      {q: 'その会社は何回来ましたか？', unit: '回', ans: () => Math.max(...Object.values(groupSum(XLD.t3, r => r[1], () => 1)))}]},
+  {id: 't4', day: 1, min: 25, title: '名簿を整えて人数を数える', fn: ['TRIM', 'COUNTIF'],
+    scene: 'ほかの部署から受け取った名簿です。部署名の前後に余分な空白が入っている行があり、そのまま数えると人数が合いません。',
+    cols: ['社員番号', '氏名', '部署'], rows: () => XLD.t4,
+    steps: ['データを貼り付け、D1に「部署（整理後）」と入力', 'D2に =TRIM(C2) を入れてコピーし、空白を取りのぞく', 'D列を使って =COUNTIF(D:D,"総務部") で人数を数える', '（参考）C列のまま数えるとどうなるか比べてみる'],
+    qs: [
+      {q: '総務部は何人ですか？', unit: '人', ans: () => XLD.t4.filter(r => r[2].trim() === '総務部').length},
+      {q: '営業部は何人ですか？', unit: '人', ans: () => XLD.t4.filter(r => r[2].trim() === '営業部').length},
+      {q: '空白が入っていた（整理が必要だった）行は何行ありましたか？', unit: '行', ans: () => XLD.t4.filter(r => r[2] !== r[2].trim()).length}]},
+  {id: 't5', day: 1, min: 30, title: '税率の違う伝票を集計する', fn: ['SUMIF', 'ROUNDDOWN', 'SUM'],
+    scene: '給湯室の消耗品を買った伝票です。飲食料品は8%、それ以外は10%の消費税がかかります。消費税は税率ごとに合計してから、1円未満を切り捨てます。',
+    cols: ['品名', '単価', '数量', '税率'], rows: () => XLD.t5,
+    steps: ['E列に税抜金額（単価×数量）を出す', '=SUMIF(D:D,"8%",E:E) で税率ごとの税抜合計を出す', '税率ごとに =ROUNDDOWN(税抜合計*0.08,0) のように消費税を出す', '税抜合計＋消費税で税込合計を出す'],
+    qs: [
+      {q: '税抜の合計は何円ですか？', unit: '円', ans: () => sum(XLD.t5.map(r => r[1] * r[2]))},
+      {q: '8%の品目の税抜合計は何円ですか？', unit: '円', ans: () => sum(XLD.t5.filter(r => r[3] === '8%').map(r => r[1] * r[2]))},
+      {q: '消費税の合計（8%分＋10%分）は何円ですか？', unit: '円', ans: () => { const a = sum(XLD.t5.filter(r => r[3] === '8%').map(r => r[1] * r[2])), b = sum(XLD.t5.filter(r => r[3] === '10%').map(r => r[1] * r[2])); return Math.floor(a * 8 / 100) + Math.floor(b * 10 / 100); }},
+      {q: '税込の合計は何円ですか？', unit: '円', ans: () => { const a = sum(XLD.t5.filter(r => r[3] === '8%').map(r => r[1] * r[2])), b = sum(XLD.t5.filter(r => r[3] === '10%').map(r => r[1] * r[2])); return a + b + Math.floor(a * 8 / 100) + Math.floor(b * 10 / 100); }}]},
+
+  {id: 't6', day: 2, min: 30, title: '部署別・科目別に経費を集計する', fn: ['SUMIF', 'SUMIFS', 'MAX'],
+    scene: '11月の経費の明細です。部署ごと、科目ごとの金額を経理部に報告します。',
+    cols: ['日付', '部署', '科目', '金額'], rows: () => XLD.t6,
+    steps: ['F列に部署名（総務部・営業部・経理部・人事部）を並べる', 'G2に =SUMIF(B:B,F2,D:D) を入れて部署ごとの合計を出す', '条件が2つのときは =SUMIFS(D:D,B:B,"営業部",C:C,"交通費")', '（できたら）部署×科目の表を作ってみる'],
+    qs: [
+      {q: '総務部の経費の合計は何円ですか？', unit: '円', ans: () => sum(XLD.t6.filter(r => r[1] === '総務部').map(r => r[3]))},
+      {q: '営業部の「交通費」の合計は何円ですか？', unit: '円', ans: () => sum(XLD.t6.filter(r => r[1] === '営業部' && r[2] === '交通費').map(r => r[3]))},
+      {q: '経費の合計がいちばん大きい部署は？', kind: 'text', ans: () => argmax(groupSum(XLD.t6, r => r[1], r => r[3]))}]},
+  {id: 't7', day: 2, min: 30, title: '研修テストの合否を判定する', fn: ['SUM', 'IF', 'COUNTIF', 'AVERAGE', 'ROUND', 'MAX'],
+    scene: '研修の筆記と実技の点数です（各100点満点）。合計が150点以上なら「合格」、それ以外は「再試験」です。',
+    cols: ['氏名', '筆記', '実技'], rows: () => XLD.t7,
+    steps: ['D列に合計（=B2+C2）を出す', 'E2に =IF(D2>=150,"合格","再試験") を入れてコピー', '=COUNTIF(E:E,"合格") で合格者数を数える', '平均は =ROUND(AVERAGE(B2:B26),1) で小数第1位まで'],
+    qs: [
+      {q: '合格者は何人ですか？', unit: '人', ans: () => XLD.t7.filter(r => r[1] + r[2] >= 150).length},
+      {q: '筆記の平均点は？（小数第1位まで、四捨五入）', unit: '点', dec: 1, ans: () => r1(sum(XLD.t7.map(r => r[1])) / XLD.t7.length)},
+      {q: '合計点がいちばん高い人の氏名は？', kind: 'text', ans: () => XLD.t7.slice().sort((a, b) => b[1] + b[2] - a[1] - a[2])[0][0]}]},
+  {id: 't8', day: 2, min: 35, title: '商品コードから単価を引いて注文金額を出す', fn: ['XLOOKUP（またはVLOOKUP）', 'SUMIF'],
+    scene: '注文一覧には商品コードと数量しかありません。商品マスタから単価と商品名を引いて、注文金額を計算します。データは2つあります。',
+    cols: ['注文番号', '商品コード', '数量'], rows: () => XLD.t8,
+    extra: {title: '商品マスタ（別のシートに貼り付ける）', cols: ['商品コード', '商品名', '単価'], rows: () => XLD.t8m},
+    steps: ['注文一覧をSheet1に、商品マスタをSheet2に貼り付ける', 'Sheet1のD2に =XLOOKUP(B2,Sheet2!A:A,Sheet2!C:C,"未登録") で単価を出す（VLOOKUPなら =VLOOKUP(B2,Sheet2!A:C,3,FALSE)）', 'E列に金額（単価×数量）を出して合計する', '商品名も同じように引いて、商品ごとの数量を =SUMIF で集計する'],
+    qs: [
+      {q: '注文金額の合計は何円ですか？', unit: '円', ans: () => { const m = Object.fromEntries(XLD.t8m.map(r => [r[0], r[2]])); return sum(XLD.t8.map(r => m[r[1]] * r[2])); }},
+      {q: '注文番号 O-1012 の金額は何円ですか？', unit: '円', ans: () => { const m = Object.fromEntries(XLD.t8m.map(r => [r[0], r[2]])); const o = XLD.t8.find(r => r[0] === 'O-1012'); return m[o[1]] * o[2]; }},
+      {q: '注文された数量の合計がいちばん多い商品名は？', kind: 'text', ans: () => { const n = Object.fromEntries(XLD.t8m.map(r => [r[0], r[1]])); return n[argmax(groupSum(XLD.t8, r => r[1], r => r[2]))]; }}]},
+  {id: 't9', day: 2, min: 30, title: '勤続年数を計算する', fn: ['DATEDIF', 'COUNTIF', 'AVERAGE', 'MIN'],
+    scene: '永年勤続表彰の対象者を調べます。基準日は 2027/04/01 です。',
+    cols: ['氏名', '入社日'], rows: () => XLD.t9,
+    steps: ['E1に基準日 2027/4/1 を入力する', 'C2に =DATEDIF(B2,$E$1,"Y") を入れてコピー（$で基準日を固定）', '=COUNTIF(C:C,">=10") で10年以上の人数', '平均は =ROUND(AVERAGE(C2:C21),1)'],
+    qs: [
+      {q: '勤続10年以上の人は何人ですか？', unit: '人', ans: () => XLD.t9.filter(r => years(r[1], '2027/04/01') >= 10).length},
+      {q: '勤続年数の平均は？（小数第1位まで、四捨五入）', unit: '年', dec: 1, ans: () => r1(sum(XLD.t9.map(r => years(r[1], '2027/04/01'))) / XLD.t9.length)},
+      {q: 'いちばん勤続年数が長い人の氏名は？', kind: 'text', ans: () => XLD.t9.slice().sort((a, b) => pd(a[1]) - pd(b[1]))[0][0]}]},
+  {id: 't10', day: 2, min: 30, title: '請求の支払期限を管理する', fn: ['EOMONTH', 'SUMIF', 'COUNTIF', '表示形式（日付）'],
+    scene: '取引先からの請求の一覧です。支払条件はすべて「月末締め翌月末払い」です。',
+    cols: ['請求番号', '取引先', '請求日', '金額'], rows: () => XLD.t10,
+    steps: ['E2に =EOMONTH(C2,1) を入れてコピーし、表示形式を「日付」にする', '支払期限で並べ替えて、支払いの予定表にする', '=SUMIF(E:E,DATE(2027,1,31),D:D) で期限ごとの金額を出せる'],
+    qs: [
+      {q: '支払期限が 2027/01/31 の請求の金額の合計は何円ですか？', unit: '円', ans: () => sum(XLD.t10.filter(r => ymd(eom(r[2], 1)) === '2027/01/31').map(r => r[3]))},
+      {q: '請求番号 INV-108 の支払期限は？（例：2027/01/31）', kind: 'date', ans: () => ymd(eom(XLD.t10.find(r => r[0] === 'INV-108')[2], 1))},
+      {q: '支払期限が 2027/02/28 の請求は何件ですか？', unit: '件', ans: () => XLD.t10.filter(r => ymd(eom(r[2], 1)) === '2027/02/28').length}]},
+
+  {id: 't11', day: 3, min: 30, title: '月別の来客数をグラフにする', fn: ['SUM', 'COUNTIF', '割り算', '折れ線グラフ'],
+    scene: '今年度と前年度の月別来客数です。会議で使うグラフを作り、前年と比べます。',
+    cols: ['月', '前年度', '今年度'], rows: () => XLD.t11,
+    steps: ['データを貼り付け、範囲を選んで「挿入」→「折れ線グラフ」', 'グラフタイトルを「月別来客数（前年度との比較）」にする', 'D列に「増減」（=C2-B2）、E列に「前年比」（=C2/B2）を出し、E列をパーセント表示にする', '=COUNTIF(D:D,">0") で前年より増えた月を数える'],
+    qs: [
+      {q: '今年度の来客数の合計は何人ですか？', unit: '人', ans: () => sum(XLD.t11.map(r => r[2]))},
+      {q: '前年度より増えた月はいくつありますか？', unit: 'か月', ans: () => XLD.t11.filter(r => r[2] > r[1]).length},
+      {q: '前年比（今年度÷前年度）がいちばん高い月は？（例：4月）', kind: 'text', ans: () => XLD.t11.slice().sort((a, b) => b[2] / b[1] - a[2] / a[1])[0][0]}]},
+  {id: 't12', day: 3, min: 35, title: '在庫を確認して発注リストを作る', fn: ['IF', 'SUMIF', 'COUNTIF', 'フィルター'],
+    scene: '備品の在庫表です。在庫数が発注点より少ない（在庫数＜発注点）品目は、決められた発注単位の数だけ注文します。',
+    cols: ['品名', '在庫数', '発注点', '発注単位', '単価'], rows: () => XLD.t12,
+    steps: ['F2に =IF(B2<C2,"発注","") を入れてコピー', 'G2に =IF(F2="発注",D2*E2,0) で発注金額を出す', 'フィルターで「発注」の行だけを表示し、発注リストにする', '発注件数と発注金額の合計を出す'],
+    qs: [
+      {q: '発注が必要な品目はいくつありますか？', unit: '品目', ans: () => XLD.t12.filter(r => r[1] < r[2]).length},
+      {q: '発注金額の合計は何円ですか？', unit: '円', ans: () => sum(XLD.t12.filter(r => r[1] < r[2]).map(r => r[3] * r[4]))},
+      {q: '発注金額がいちばん大きい品名は？', kind: 'text', ans: () => XLD.t12.filter(r => r[1] < r[2]).sort((a, b) => b[3] * b[4] - a[3] * a[4])[0][0]}]},
+  {id: 't13', day: 3, min: 35, title: '請求書と納品書を照合する', fn: ['IF', 'COUNTIF', 'SUMPRODUCT（または掛け算とSUM）'],
+    scene: '仕入先から届いた請求書の数量と、実際に届いた納品書の数量を並べました。数量が違う品目を見つけ、正しい金額を計算します。',
+    cols: ['品番', '品名', '単価', '請求数量', '納品数量'], rows: () => XLD.t13,
+    steps: ['F2に =IF(D2=E2,"","違い") を入れてコピーし、違う行を見つける', '請求書どおりの金額（単価×請求数量）と、正しい金額（単価×納品数量）の列を作る', 'それぞれ合計して差額を出す（=SUMPRODUCT(C2:C16,E2:E16) でも計算できる）'],
+    qs: [
+      {q: '数量が違う品目はいくつありますか？', unit: '品目', ans: () => XLD.t13.filter(r => r[3] !== r[4]).length},
+      {q: '納品数量で計算した正しい合計金額は何円ですか？', unit: '円', ans: () => sum(XLD.t13.map(r => r[2] * r[4]))},
+      {q: '請求書の合計金額は、正しい金額より何円多い（または少ない）ですか？（多ければプラス、少なければマイナスで）', unit: '円', ans: () => sum(XLD.t13.map(r => r[2] * r[3])) - sum(XLD.t13.map(r => r[2] * r[4]))}]},
+  {id: 't14', day: 3, min: 30, title: '有給休暇の取得状況をまとめる', fn: ['SUM', 'COUNTIF', '割り算', 'ROUND'],
+    scene: '年に10日以上の有給休暇がある社員は、年5日以上取ることが法律で決められています。上期と下期の取得日数から、取得が足りない人を確認します。',
+    cols: ['氏名', '付与日数', '上期の取得', '下期の取得'], rows: () => XLD.t14,
+    steps: ['E列に取得合計（=C2+D2）、F列に残日数（=B2-E2）を出す', '=COUNTIF(E:E,"<5") で5日未満の人数を数える', '取得率は =ROUND(SUM(E2:E19)/SUM(B2:B19)*100,1)'],
+    qs: [
+      {q: '取得合計が5日未満の人は何人ですか？', unit: '人', ans: () => XLD.t14.filter(r => r[2] + r[3] < 5).length},
+      {q: '残日数の合計は何日ですか？', unit: '日', ans: () => sum(XLD.t14.map(r => r[1] - r[2] - r[3]))},
+      {q: '全体の取得率（取得合計÷付与日数の合計×100）は？（%、小数第1位まで）', unit: '%', dec: 1, ans: () => r1(sum(XLD.t14.map(r => r[2] + r[3])) / sum(XLD.t14.map(r => r[1])) * 100)}]},
+  {id: 't15', day: 3, min: 40, title: '研修アンケートを集計して報告する', fn: ['COUNTIF', 'AVERAGEIF', 'COUNTIFS', 'ROUND', '棒グラフ'],
+    scene: '研修後のアンケート（50件）です。満足度は1〜5の5段階。結果を集計して、上司に報告できる表とグラフを作ります。',
+    cols: ['回答番号', '部署', '満足度', '人に勧めたいか'], rows: () => XLD.t15,
+    steps: ['=COUNTIF(C:C,">=4") で満足度4以上の件数', '=ROUND(AVERAGEIF(B:B,"営業部",C:C),1) で部署別の平均', '「はい」の割合は =ROUND(COUNTIF(D:D,"はい")/50*100,1)', '部署別の平均を棒グラフにし、結果を3行でまとめてみる'],
+    qs: [
+      {q: '満足度が4以上の回答は何件ですか？', unit: '件', ans: () => XLD.t15.filter(r => r[2] >= 4).length},
+      {q: '営業部の満足度の平均は？（小数第1位まで）', unit: '点', dec: 1, ans: () => { const v = XLD.t15.filter(r => r[1] === '営業部').map(r => r[2]); return r1(sum(v) / v.length); }},
+      {q: '「はい」と答えた割合は？（%、小数第1位まで）', unit: '%', dec: 1, ans: () => r1(XLD.t15.filter(r => r[3] === 'はい').length / XLD.t15.length * 100)},
+      {q: '満足度の平均がいちばん高い部署は？', kind: 'text', ans: () => { const s = groupSum(XLD.t15, r => r[1], r => r[2]), n = groupSum(XLD.t15, r => r[1], () => 1); return argmax(Object.fromEntries(Object.keys(s).map(k => [k, s[k] / n[k]]))); }}]}
+];
+
+/* 答えの照合：全角→半角、カンマ・単位・空白を除いて比べる */
+const z2h = s => String(s || '').replace(/[０-９．－ー−，％]/g, c => ({'．': '.', '－': '-', 'ー': '-', '−': '-', '，': ',', '％': '%'}[c] || String.fromCharCode(c.charCodeAt(0) - 0xFEE0)));
+function xlCheck(q, v) {
+  const want = q.ans(), s = z2h(v).trim();
+  if (!s) return false;
+  if (q.kind === 'text') return s.replace(/[\s　]/g, '') === String(want).replace(/[\s　]/g, '');
+  if (q.kind === 'date') { const m = s.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return !!m && `${m[1]}/${pad(+m[2])}/${pad(+m[3])}` === want; }
+  const n = Number(s.replace(/[,円人件回日行点年か月品目%\s+]/g, ''));
+  if (!isFinite(n)) return false;
+  return q.dec ? Math.abs(n - want) <= 0.051 : n === want;
+}
+const xlState = id => ((me.xl ||= {})[id] ||= {a: {}, ok: [], tries: 0});
+const xlDone = r => XL.filter(t => ((r.xl || {})[t.id] || {}).done).length;
+const tsv = (cols, rows) => [cols, ...rows].map(r => r.join('\t')).join('\n');
+
+function viewXL() {
+  const done = xlDone(me);
+  app.innerHTML = `
+  <section class="hero mod"><div class="wrap">
+    <a class="crumb" href="#home">← ホーム</a>
+    <div class="mt1"><span class="bigic">${icon('excel')}</span><div><p class="hi">${done} / ${XL.length} 課題クリア</p><h1>Excel実技課題</h1></div></div>
+    <p class="lead">実際の仕事で使うデータをExcelに貼り付けて、表やグラフを作り、集計した答えを入力します。答えは自動で採点されます。1課題 25〜40分が目安です。</p>
+  </div></section>
+  <section class="wrap xlwrap">
+    ${[1, 2, 3].map(d => `<h2 class="sec">${d}日目 <small>${['', '入力・計算・並べ替え', '関数で集計する', '実務の総仕上げ'][d]}</small></h2>
+      <div class="xlgrid">${XL.filter(t => t.day === d).map((t, i) => { const st = (me.xl || {})[t.id] || {}; const n = XL.indexOf(t) + 1;
+        return `<a class="xlcard ${st.done ? 'done' : ''}" href="#xl-${t.id}"><span class="xln num">${n}</span><span class="xlt"><b>${esc(t.title)}</b><small>目安 ${t.min}分　・　${esc(t.fn.slice(0, 3).join('・'))}</small></span><span class="chip ${st.done ? 'done' : st.tries ? 'doing' : ''}">${st.done ? 'クリア' : st.tries ? `${(st.ok || []).filter(Boolean).length}/${t.qs.length}` : '未挑戦'}</span></a>`; }).join('')}</div>`).join('')}
+  </section>`;
+}
+function viewXLTask(id) {
+  const t = XL.find(x => x.id === id); if (!t) { location.hash = '#xl'; return; }
+  const st = xlState(t.id), n = XL.indexOf(t), nxt = XL[n + 1];
+  const tbl = (cols, rows) => `<div class="xltbl"><table><thead><tr><th></th>${cols.map((c, i) => `<th>${String.fromCharCode(65 + i)}<br><small>${esc(c)}</small></th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr><th>${i + 2}</th>${r.map(v => `<td class="${typeof v === 'number' ? 'n' : ''}">${esc(typeof v === 'number' && v >= 1000 ? yen(v) : v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const dataBlock = (key, ttl, cols, rows) => `<div class="xldata"><div class="xldh"><b>${esc(ttl)}</b><span class="muted">${rows.length}行</span><button type="button" class="btn sm xlcopy" data-k="${key}">データをコピー</button></div>${tbl(cols, rows)}<textarea class="xlraw" id="raw-${key}" readonly hidden>${esc(tsv(cols, rows))}</textarea></div>`;
+  app.innerHTML = `
+  <section class="hero mod"><div class="wrap">
+    <a class="crumb" href="#xl">← Excel実技課題</a>
+    <div class="mt1"><span class="bigic">${icon('excel')}</span><div><p class="hi">課題 ${n + 1} / ${XL.length}　・　${t.day}日目　・　目安 ${t.min}分</p><h1>${esc(t.title)}</h1></div></div>
+    <p class="lead">${esc(t.scene)}</p>
+    <p class="planline">使う機能：${t.fn.map(esc).join('・')}</p>
+  </div></section>
+  <section class="wrap xlwrap">
+    <div class="lesson"><h2>1. データをExcelに貼り付ける</h2>
+      <p>「データをコピー」を押してから、Excelの新しいブックでA1のセルを選び、貼り付け（Ctrl＋V）ます。</p>
+      ${dataBlock('main', 'データ', t.cols, t.rows())}
+      ${t.extra ? dataBlock('extra', t.extra.title, t.extra.cols, t.extra.rows()) : ''}
+    </div>
+    <div class="lesson"><h2>2. 表を作って集計する</h2><ol class="flow">${t.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+      <p class="tip">わからないときは、教材「Excelのはじめの一歩」「Excel関数とPC活用」を見直しましょう。</p></div>
+    <div class="lesson" id="xlq"><h2>3. 答えを入力する</h2>
+      ${t.qs.map((q, i) => `<div class="xlq ${st.ok[i] ? 'xg' : st.tries && st.a[i] ? 'xb' : ''}" data-i="${i}"><label for="xa${i}"><span class="num">Q${i + 1}</span>${esc(q.q)}</label>
+        <div class="row"><input id="xa${i}" value="${esc(st.a[i] || '')}" autocomplete="off" ${q.kind ? '' : 'inputmode="decimal"'}>${q.unit ? `<span class="xlu">${esc(q.unit)}</span>` : ''}<span class="xlr">${st.ok[i] ? '✓ 正解' : st.tries && st.a[i] ? '✕ もう一度' : ''}</span></div></div>`).join('')}
+      <div class="row"><button class="btn" id="xlchk">答え合わせ</button>${st.done ? '<span class="chip done">クリア</span>' : ''}${nxt ? `<a class="btn ghost" href="#xl-${nxt.id}">次の課題へ</a>` : ''}</div>
+      <p class="muted">${st.tries ? `${st.tries}回 答え合わせしました。` : ''}まちがえた問題は、Excelの式や範囲を見直してから入れ直しましょう。</p>
+    </div>
+  </section>`;
+  $$('.xlcopy').forEach(b => b.onclick = async () => {
+    const raw = $('#raw-' + b.dataset.k);
+    try { await navigator.clipboard.writeText(raw.value); toast('コピーしました。ExcelのA1に貼り付けてください'); }
+    catch (e) { raw.hidden = false; raw.focus(); raw.select(); toast('選択された文字を Ctrl＋C でコピーしてください'); }
+  });
+  $('#xlchk').onclick = () => {
+    const s = xlState(t.id), was = !!s.done;
+    s.tries++;
+    t.qs.forEach((q, i) => { s.a[i] = $('#xa' + i).value.trim(); s.ok[i] = xlCheck(q, s.a[i]); });
+    const all = s.ok.filter(Boolean).length === t.qs.length;
+    if (all && !was) s.done = Date.now();
+    save();
+    viewXLTask(t.id);
+    $('#xlq').scrollIntoView({block: 'start'});
+    if (all && !was) { xpPop(40, 'Excel課題クリア！'); confetti(80); setTimeout(checkRewards, 900); }
+    else if (!all) toast(`${s.ok.filter(Boolean).length} / ${t.qs.length} 問 正解`);
+  };
+}
+
 /* ===== ローマ字入力判定エンジン ===== */
 const KT = (() => {
   const t = {
@@ -2029,7 +2246,7 @@ const CONFIG = {
 const ED = document.documentElement.dataset.ed === 'onboard' ? 'onboard' : 'pre';
 const ONB = ED === 'onboard';
 /* 入社後版の 24 時間プラン（時間）。合計が CONFIG.HOURS になるように */
-const PLAN = {basic: 2, keigo: 3, phone: 2.5, visit: 2, mail: 2.5, office: 2.5, security: 2, excel: 2.5, pc: 2, typing: 2.5, review: 0.5};
+const PLAN = {basic: 1.5, keigo: 2, phone: 2, visit: 1.5, mail: 2, office: 2, security: 1.5, excel: 1.5, pc: 1, xl: 6, typing: 2.5, review: 0.5};
 
 const app = document.getElementById('app');
 const $ = (s, r = document) => r.querySelector(s);
@@ -2164,7 +2381,7 @@ function setStatus(s) {
 let lastAct = Date.now(), tDirty = false;
 ['keydown', 'pointerdown', 'scroll', 'touchstart', 'mousemove', 'wheel'].forEach(e => addEventListener(e, () => { lastAct = Date.now(); }, {passive: true}));
 const IDLE_MS = ONB ? 300000 : 90000;   // 入社後版は長めの読み込みも数える
-const areaOf = () => { const h = location.hash.slice(1); if (h.startsWith('m-')) return h.slice(2); if (h === 'typing') return 'typing'; if (h === 'review') return 'review'; return 'other'; };
+const areaOf = () => { const h = location.hash.slice(1); if (h.startsWith('m-')) return h.slice(2); if (h === 'typing') return 'typing'; if (h === 'review') return 'review'; if (h === 'xl' || h.startsWith('xl-')) return 'xl'; return 'other'; };
 setInterval(() => {
   if (!me || document.hidden || Date.now() - lastAct > IDLE_MS || location.hash === '#teacher') return;
   const d = today(); me.days[d] = (me.days[d] || 0) + 0.5; me.hours[new Date().getHours()] += 0.5;
@@ -2320,7 +2537,7 @@ function ctxOf(r) {
     perfect: st.some(s => s.best === 100), streak: maxStreak(r), days: actDays(r).length,
     mis: Object.values(r.mis || {}).filter(x => x.r && x.q && x.t).length, pr: r.prac || {},
     manner: ['basic', 'keigo', 'phone', 'visit'].every(id => byId(id).passed),
-    mins: totalMin(r), reports: Object.keys(r.reports || {}).length, daysDone: ONB ? daysDoneOf(r) : 0};
+    mins: totalMin(r), reports: Object.keys(r.reports || {}).length, daysDone: ONB ? daysDoneOf(r) : 0, xl: ONB ? xlDone(r) : 0};
 }
 function calcXP(r) {
   const c = ctxOf(r); let x = c.reads * 10;
@@ -2328,7 +2545,7 @@ function calcXP(r) {
   x += Math.min(c.ty, 40) * 10 + (c.best >= CONFIG.GOAL ? 40 : 0) + (c.best >= 200 ? 40 : 0);
   ['done', 'prio', 'phish'].forEach(k => { if (c.pr[k]) x += 20; });
   if (c.pr.prio && c.pr.prio.score === 100) x += 10; if (c.pr.phish && c.pr.phish.score === 100) x += 10;
-  if (ONB) x += Math.floor(c.mins / 60) * 10 + c.reports * 15 + c.daysDone * 50;
+  if (ONB) x += Math.floor(c.mins / 60) * 10 + c.reports * 15 + c.daysDone * 50 + c.xl * 40;
   return x + c.days * 5 + c.mis * 20;
 }
 function levelOf(x) {
@@ -2359,6 +2576,8 @@ const BADGES = [
     {id: 'report5', n: '日報5日', d: '日報を5日分提出した', c: 'coral', t: c => c.reports >= 5},
     {id: 'h12', n: '折り返し12時間', d: `研修時間が${CONFIG.HOURS / 2}時間に到達`, c: 'mint', t: c => c.mins >= CONFIG.HOURS * 30},
     {id: 'h24', n: `${CONFIG.HOURS}時間達成`, d: `研修時間が${CONFIG.HOURS}時間に到達`, c: 'gold', t: c => c.mins >= CONFIG.HOURS * 60},
+    {id: 'xl5', n: 'Excel実技 5課題', d: 'Excel実技課題を5つクリアした', c: 'mint', t: c => c.xl >= 5},
+    {id: 'xl15', n: 'Excel実技マスター', d: `Excel実技課題を全部クリアした`, c: 'gold', t: c => c.xl >= 15},
     {id: 'day1', n: 'タスク全クリア', d: '1日のタスクを全部クリアした', c: 'mint', t: c => c.daysDone >= 1},
     {id: 'day3', n: '3日間やりきった', d: '3日間、タスクを全部クリアした', c: 'gold', t: c => c.daysDone >= 3}] : [])
 ];
@@ -2423,7 +2642,7 @@ function countUp(el, to) {
 function route() {
   const h = location.hash.slice(1) || 'home';
   stopTyping(true); quizKey = null;
-  $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + h || (h.startsWith('m-') && a.getAttribute('href') === '#home')));
+  $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + h || (h.startsWith('m-') && a.getAttribute('href') === '#home') || (h.startsWith('xl-') && a.getAttribute('href') === '#xl')));
   document.body.dataset.view = h === 'teacher' ? 'teacher' : 'learner';
   $('#who').textContent = h === 'teacher' ? '講師' : me ? me.name + ' さん' : '';
   setLvChip();
@@ -2437,6 +2656,8 @@ function route() {
   if (h === 'review') return viewReview();
   if (h === 'certificate') return viewCert();
   if (h === 'report' && ONB) return viewReport();
+  if (h === 'xl' && ONB) return viewXL();
+  if (h.startsWith('xl-') && ONB) return viewXLTask(h.slice(3));
   viewHome();
 }
 addEventListener('hashchange', route);
@@ -3308,7 +3529,7 @@ function renderTeacher() {
       <h2>受講者一覧</h2>
       <p class="muted">行を選ぶと個別の詳細が表示されます。色が濃いほど定着度が高く、オレンジは70%未満です。</p>
       <div class="scroll"><table class="heat">
-        <thead><tr><th>氏名</th><th>Lv</th><th>進捗</th><th>定着度</th>${MODS.map(m => `<th class="vt">${esc(m.short)}</th>`).join('')}<th>最高打/分</th><th>${ONB ? `研修時間 / ${CONFIG.HOURS}h` : '学習時間'}</th>${ONB ? '<th>タスク</th><th>日報</th>' : ''}<th>最終学習</th></tr></thead>
+        <thead><tr><th>氏名</th><th>Lv</th><th>進捗</th><th>定着度</th>${MODS.map(m => `<th class="vt">${esc(m.short)}</th>`).join('')}<th>最高打/分</th><th>${ONB ? `研修時間 / ${CONFIG.HOURS}h` : '学習時間'}</th>${ONB ? '<th>Excel実技</th><th>タスク</th><th>日報</th>' : ''}<th>最終学習</th></tr></thead>
         <tbody>${L.map((l, i) => `<tr data-i="${i}" class="${TD.sel === i ? 'sel' : ''}" tabindex="0">
           <td class="nm">${esc(l.r.name)}</td>
           <td><span class="lvt">Lv.${l.lv.i + 1}</span></td>
@@ -3317,7 +3538,7 @@ function renderTeacher() {
           ${MODS.map(m => heatCell(l.cats[m.id])).join('')}
           <td class="${l.best && l.best < CONFIG.GOAL ? 'lo' : ''}">${l.best || '—'}</td>
           <td>${ONB ? `<div class="mp"><i style="width:${Math.min(100, l.mins / (CONFIG.HOURS * 60) * 100)}%"></i></div>${fmtH(l.mins)}h` : fmtMin(l.mins)}</td>
-          ${ONB ? `<td>${(() => { const di = curDay(l.r), tk = dayTasks(l.r, di), dn = tk.filter(t => t.done).length; return `<span class="lvt ${dn === tk.length ? 'ok' : ''}">${di + 1}日目 ${dn}/${tk.length}</span>`; })()}</td><td>${Object.keys(l.r.reports || {}).length}日${(l.r.reports || {})[today()] ? ' <span class="chip done">今日</span>' : ''}</td>` : ''}
+          ${ONB ? `<td>${xlDone(l.r)} / ${XL.length}</td><td>${(() => { const di = curDay(l.r), tk = dayTasks(l.r, di), dn = tk.filter(t => t.done).length; return `<span class="lvt ${dn === tk.length ? 'ok' : ''}">${di + 1}日目 ${dn}/${tk.length}</span>`; })()}</td><td>${Object.keys(l.r.reports || {}).length}日${(l.r.reports || {})[today()] ? ' <span class="chip done">今日</span>' : ''}</td>` : ''}
           <td class="${Date.now() - l.updated >= 7 * 864e5 ? 'lo' : ''}">${fmtDate(l.updated)}</td></tr>`).join('')}</tbody>
       </table></div>
     </div>
@@ -3350,16 +3571,16 @@ function renderTeacher() {
   });
   $('#rf').onclick = () => viewTeacher();
   $('#csv').onclick = async () => {
-    const head = ['氏名', 'レベル', 'XP', 'バッジ数', '進捗%', '定着度%', ...MODS.map(m => m.short + '%'), '修了分野数', 'タイピング最高', 'タイピング直近', '学習時間(分)', ...(ONB ? ['日報提出日数'] : []), '最終学習'];
-    const rows = L.map(l => [l.r.name, l.lv.i + 1, l.lv.x, l.badgeN, l.prog, l.acc ?? '', ...MODS.map(m => l.cats[m.id] ?? ''), l.passedN, l.best, l.last, rnd(l.mins), ...(ONB ? [Object.keys(l.r.reports || {}).length] : []), l.updated ? new Date(l.updated).toLocaleString('ja-JP') : '']);
+    const head = ['氏名', 'レベル', 'XP', 'バッジ数', '進捗%', '定着度%', ...MODS.map(m => m.short + '%'), '修了分野数', 'タイピング最高', 'タイピング直近', '学習時間(分)', ...(ONB ? ['日報提出日数', 'Excel実技クリア数'] : []), '最終学習'];
+    const rows = L.map(l => [l.r.name, l.lv.i + 1, l.lv.x, l.badgeN, l.prog, l.acc ?? '', ...MODS.map(m => l.cats[m.id] ?? ''), l.passedN, l.best, l.last, rnd(l.mins), ...(ONB ? [Object.keys(l.r.reports || {}).length, xlDone(l.r)] : []), l.updated ? new Date(l.updated).toLocaleString('ja-JP') : '']);
     const csv = [head, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
     try { await navigator.clipboard.writeText(csv); toast('CSVをコピーしました。Excelに貼り付けできます'); }
     catch (e) { toast('コピーできませんでした'); }
   };
   const dl = $('#csvdl');
   if (dl) dl.onclick = () => {
-    const head = ['氏名', 'ログインコード', 'レベル', 'XP', 'バッジ数', '進捗%', '定着度%', ...MODS.map(m => m.short + '%'), '修了分野数', 'タイピング最高', 'タイピング直近', '学習時間(分)', ...(ONB ? ['日報提出日数'] : []), '最終学習'];
-    const rows = L.map(l => [l.r.name, l.r.code || '', l.lv.i + 1, l.lv.x, l.badgeN, l.prog, l.acc ?? '', ...MODS.map(m => l.cats[m.id] ?? ''), l.passedN, l.best, l.last, rnd(l.mins), ...(ONB ? [Object.keys(l.r.reports || {}).length] : []), l.updated ? new Date(l.updated).toLocaleString('ja-JP') : '']);
+    const head = ['氏名', 'ログインコード', 'レベル', 'XP', 'バッジ数', '進捗%', '定着度%', ...MODS.map(m => m.short + '%'), '修了分野数', 'タイピング最高', 'タイピング直近', '学習時間(分)', ...(ONB ? ['日報提出日数', 'Excel実技クリア数'] : []), '最終学習'];
+    const rows = L.map(l => [l.r.name, l.r.code || '', l.lv.i + 1, l.lv.x, l.badgeN, l.prog, l.acc ?? '', ...MODS.map(m => l.cats[m.id] ?? ''), l.passedN, l.best, l.last, rnd(l.mins), ...(ONB ? [Object.keys(l.r.reports || {}).length, xlDone(l.r)] : []), l.updated ? new Date(l.updated).toLocaleString('ja-JP') : '']);
     const csv = '\ufeff' + [head, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
@@ -3427,6 +3648,7 @@ function renderDetail(l, catAvg) {
       </div>
     </div>
     ${ONB ? `<h3 class="mt">日ごとのタスク</h3><div class="dsum">${DAYPLAN.map((d, i) => { const tk = dayTasks(r, i), dn = tk.filter(t => t.done).length; return `<div><b>${i + 1}日目</b><span>${esc(d.title)}</span><div class="dbar2"><i style="width:${(dn / tk.length * 100).toFixed(1)}%"></i></div><small>${dn} / ${tk.length} 完了${tk.filter(t => !t.done).length ? '・残り：' + tk.filter(t => !t.done).slice(0, 3).map(t => esc(t.t)).join('、') + (tk.filter(t => !t.done).length > 3 ? ' ほか' : '') : ''}</small></div>`; }).join('')}</div>
+      <h3 class="mt">Excel実技課題 ${xlDone(r)} / ${XL.length}</h3><div class="xlmini">${XL.map((t, i) => { const st = (r.xl || {})[t.id] || {}; return `<span class="${st.done ? 'ok' : st.tries ? 'mid' : ''}" title="${esc(t.title)}${st.tries ? `（${st.tries}回）` : ''}">${i + 1}</span>`; }).join('')}</div>
       ${(() => { const ks = WORK_KEYS(), done = ks.filter(x => (r.work || {})[x.k]); return `<h3 class="mt">ワーク（書いて答える練習） ${done.length} / ${ks.length}</h3>${done.length ? `<details class="wlist"><summary>書いた答えを見る</summary>${done.map(x => `<div class="repcard"><div class="rch"><b>${esc(x.m.short)}</b><span>${esc(x.h)}</span></div><p class="wqq">${x.q.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '')}</p><p>${esc(r.work[x.k].t)}</p></div>`).join('')}</details>` : '<p class="muted">まだ書いていません。</p>'}`; })()}
       <h3 class="mt">${CONFIG.HOURS}時間プランの進み具合</h3><p class="muted">バーの長さが目安時間、色が実際の学習時間。</p>${planRows(r, false)}
       <h3 class="mt">日報（${Object.keys(r.reports || {}).length}日分）</h3>
@@ -3498,6 +3720,7 @@ function sampleData() {
 /* ===== 入社後版（onboard）：24時間リング・プラン・日報 ===== */
 const PLAN_ITEMS = () => [...MODS.map(m => ({id: m.id, name: m.name, short: m.short, h: PLAN[m.id] || 0, href: '#m-' + m.id, mod: m})),
   {id: 'typing', name: 'タイピング練習', short: 'タイピング', h: PLAN.typing || 0, href: '#typing'},
+  {id: 'xl', name: 'Excel実技課題', short: 'Excel実技', h: PLAN.xl || 0, href: '#xl'},
   {id: 'review', name: '復習（まちがえた問題）', short: '復習', h: PLAN.review || 0, href: '#review'}];
 function ring24(mins, opt = {}) {
   const goal = CONFIG.HOURS, hrs = Math.min(goal, (mins || 0) / 60), cx = 160, cy = 160, r1 = 138, r0 = 104, gap = 2.2;
@@ -3528,8 +3751,8 @@ function planRows(r, link = true) {
     const done = st ? st.passed : false, pct = it.h ? Math.min(100, act / (it.h * 60) * 100) : 0;
     const tag = link ? 'a' : 'div';
     return `<${tag} class="prow ${done ? 'done' : ''}" ${link ? `href="${it.href}"` : ''}>
-      <span class="cic">${it.mod ? icon(it.id) : TASK_IC[it.id === 'typing' ? 'ty' : 'rv']}</span>
-      <span class="pname"><b>${esc(it.name)}</b><small>${st ? (done ? `修了・最高 ${st.best}点` : st.tries ? `テスト最高 ${st.best}点` : `教材 ${st.read}/${st.total}`) : it.id === 'review' ? `まちがえたまま ${Object.values(r.qs || {}).filter(q => q.n && !q.l).length} 問` : (r.typing || []).length ? `最高 ${Math.max(...r.typing.map(t => t.kpm))} 打/分` : '未挑戦'}</small></span>
+      <span class="cic">${it.mod ? icon(it.id) : it.id === 'xl' ? icon('excel') : TASK_IC[it.id === 'typing' ? 'ty' : 'rv']}</span>
+      <span class="pname"><b>${esc(it.name)}</b><small>${st ? (done ? `修了・最高 ${st.best}点` : st.tries ? `テスト最高 ${st.best}点` : `教材 ${st.read}/${st.total}`) : it.id === 'xl' ? `クリア ${xlDone(r)} / ${XL.length} 課題` : it.id === 'review' ? `まちがえたまま ${Object.values(r.qs || {}).filter(q => q.n && !q.l).length} 問` : (r.typing || []).length ? `最高 ${Math.max(...r.typing.map(t => t.kpm))} 打/分` : '未挑戦'}</small></span>
       <span class="ptrack" style="--w:${(it.h / maxH * 100).toFixed(1)}%"><i style="width:${pct.toFixed(1)}%"></i></span>
       <span class="phrs"><b class="num">${act < 60 ? Math.round(act) + '分' : fmtH(act) + '時間'}</b> / ${it.h}時間</span>
       ${done ? '<span class="stamp sm">修了</span>' : '<span></span>'}
@@ -3613,7 +3836,7 @@ function viewLoginOnb(srv, canResume) {
     <h2 class="sec">${DAYPLAN.length}日間の流れ</h2>
     <div class="grid3">${DAYPLAN.map((d, i) => `<div class="mini dayov"><span class="cic num">${i + 1}</span><b>${i + 1}日目　${esc(d.title)}</b><span>${d.tasks.filter(t => t[0] === 'r').map(t => esc(MODS.find(m => m.id === t[1]).short)).join('・')}　ほか ${d.tasks.length} タスク</span></div>`).join('')}</div>
     <h2 class="sec">${CONFIG.HOURS}時間プラン</h2>
-    <div class="grid3">${PLAN_ITEMS().map(it => `<div class="mini"><span class="cic">${it.mod ? icon(it.id) : TASK_IC[it.id === 'typing' ? 'ty' : 'rv']}</span><b>${esc(it.name)}　<span class="num">${it.h}h</span></b><span>${it.mod ? esc(it.mod.lead) : it.id === 'typing' ? 'ビジネスフレーズと数字・記号で1分間の実践練習。苦手キーも分析します。' : 'まちがえた問題だけを解き直して、知識を定着させます。'}</span></div>`).join('')}</div>
+    <div class="grid3">${PLAN_ITEMS().map(it => `<div class="mini"><span class="cic">${it.mod ? icon(it.id) : it.id === 'xl' ? icon('excel') : TASK_IC[it.id === 'typing' ? 'ty' : 'rv']}</span><b>${esc(it.name)}　<span class="num">${it.h}h</span></b><span>${it.mod ? esc(it.mod.lead) : it.id === 'typing' ? 'ビジネスフレーズと数字・記号で1分間の実践練習。苦手キーも分析します。' : 'まちがえた問題だけを解き直して、知識を定着させます。'}</span></div>`).join('')}</div>
   </section>`;
 }
 
@@ -3675,8 +3898,9 @@ function viewHomeOnb() {
       <div class="d3">${DAYPLAN.map((_, i) => { const k = dayDates(me)[i], v = k ? me.days[k] || 0 : 0, cur = i === curDay(me);
         return `<div class="${cur ? 'cur' : ''}"><span>${i + 1}日目${cur ? '<em>今日</em>' : ''}</span><span class="d3t"><i style="width:${Math.min(100, v / (CONFIG.DAY_HOURS * 60) * 100).toFixed(1)}%"></i></span><b class="num">${fmtH(v)}</b><small>/ ${CONFIG.DAY_HOURS}h</small></div>`; }).join('')}</div>
       <p>合計 ${fmtH(mins)} / ${CONFIG.HOURS} 時間</p></div>
-    <a class="panel acc" href="${CONFIG.EXCEL_URL}" target="_blank" rel="noopener"><h3>Excel実務トレーニング</h3>
-      <p>Excelの分野を終えたら、実務の考え方をExcel研修でさらに深めましょう。</p><span class="linkish">別ページで開く →</span></a>
+    <a class="panel acc" href="#xl"><h3>Excel実技課題</h3>
+      <p class="big num">${xlDone(me)}<small> / ${XL.length} 課題</small></p>
+      <p>実際の仕事のデータをExcelで集計して、答えを入力すると自動で採点されます。</p><span class="linkish">課題を開く →</span></a>
   </section>
   <footer class="wrap foot"><span></span><button class="linkbtn" id="logout">この端末からログアウト</button></footer>`;
   bindDay(me);
@@ -4050,6 +4274,33 @@ a.prow:hover{border-color:var(--brand2);box-shadow:0 8px 20px -14px rgba(20,42,7
 .readbtn.lock{border-style:dashed;border-color:var(--line);color:var(--mute);cursor:not-allowed;background:var(--panel2)}
 .readbtn.lock:active{transform:none}
 #startq.lock{background:var(--panel2);color:var(--mute);box-shadow:none;cursor:not-allowed;border:1.5px dashed var(--line)}
+/* Excel実技課題 */
+.xlwrap{padding-block:20px 60px}
+.xlgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
+.xlcard{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-decoration:none}
+.xlcard:hover{border-color:var(--brand2);box-shadow:0 8px 20px -14px rgba(20,42,76,.5)}
+.xlcard.done{background:var(--ok)}
+.xln{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--panel);color:var(--brandink);font-size:18px;font-weight:700}
+.xlcard.done .xln{background:var(--brand);color:#fff}
+.xlt{display:grid;line-height:1.4}.xlt b{font-size:15px}.xlt small{font-size:12px;color:var(--mute)}
+.xldata{margin:12px 0}.xldh{display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}.xldh .btn{margin-inline-start:auto}
+.xltbl{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.xltbl table{border-collapse:collapse;font-size:13px;width:max-content;min-width:100%}
+.xltbl th,.xltbl td{border:1px solid var(--line);padding:4px 10px;white-space:pre;text-align:start}
+.xltbl thead th{position:sticky;top:0;background:light-dark(#e9f1ee,#183039);font-weight:700;text-align:center;line-height:1.25;z-index:1}
+.xltbl thead th small{font-weight:500;color:var(--mute)}
+.xltbl tbody th{background:var(--panel2);color:var(--mute);font-weight:500;text-align:center;position:sticky;left:0}
+.xltbl td.n{text-align:end;font-variant-numeric:tabular-nums}
+.xlraw{width:100%;min-height:120px;font:13px ui-monospace,monospace;margin-top:8px}
+.xlq{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;background:var(--bg)}
+.xlq label{display:block;font-weight:700;margin-bottom:8px}.xlq label .num{color:var(--brandink);margin-inline-end:8px}
+.xlq .row{align-items:center;flex-wrap:nowrap}.xlq input{max-width:280px}
+.xlu{color:var(--mute);font-size:14px}.xlr{font-weight:700;font-size:14px;margin-inline-start:4px}
+.xlq.xg{border-color:var(--brand);background:var(--ok)}.xlq.xg .xlr{color:var(--brandink)}
+.xlq.xb{border-color:light-dark(#f4c58a,#6a4a1c)}.xlq.xb .xlr{color:var(--warnink)}
+.xlmini{display:flex;flex-wrap:wrap;gap:6px}.xlmini span{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--panel2);color:var(--mute)}
+.xlmini span.ok{background:var(--brand);color:#fff}.xlmini span.mid{background:var(--gold);color:#3d2a00}
+.xlwrap .flow li,.xlwrap .tip{overflow-wrap:anywhere;word-break:break-word}
 </style>
 </body>
 </html>
