@@ -3791,10 +3791,11 @@ function dayTasks(r, di) {
   const nextMod = (MODS.find(m => !modStat(r, m).passed) || MODS[0]).id;
   const wrong = Object.values(r.qs || {}).filter(q => q.n && !q.l).length;
   return [
-    {t: `教材を${nR}項目読む`, sub: `${Math.min(reads, nR)} / ${nR} 項目`, href: '#m-' + nextMod, done: reads >= nR || unread === 0 && reads > 0},
+    unread === 0 ? {t: '教材はすべて読み終えました', sub: '全項目 読了', href: '#review', done: true}
+      : {t: `教材を${nR}項目読む`, sub: `${Math.min(reads, nR)} / ${nR} 項目`, href: '#m-' + nextMod, done: reads >= nR},
     {t: `テストか復習で${DAILY.answer}問解く`, sub: `${Math.min(ans, DAILY.answer)} / ${DAILY.answer} 問`, href: wrong ? '#review' : '#m-' + nextMod, done: ans >= DAILY.answer},
     (() => { const xd = XL.filter(t => on(((r.xl || {})[t.id] || {}).done)).length, xleft = XL.filter(t => !((r.xl || {})[t.id] || {}).done).length, nX = Math.max(1, Math.min(DAILY.xl, xd + xleft)), nt = XL.find(t => !((r.xl || {})[t.id] || {}).done);
-      return {t: `Excel実技を${nX}課題クリア`, sub: `${Math.min(xd, nX)} / ${nX} 課題`, href: nt ? '#xl-' + nt.id : '#xl', done: xd >= nX || xleft === 0 && xd > 0}; })(),
+      return xleft === 0 && xd === 0 ? {t: 'Excel実技はすべてクリア済み', sub: `${XL.length} / ${XL.length} 課題`, href: '#xl', done: true} : {t: `Excel実技を${nX}課題クリア`, sub: `${Math.min(xd, nX)} / ${nX} 課題`, href: nt ? '#xl-' + nt.id : '#xl', done: xd >= nX || xleft === 0 && xd > 0}; })(),
     {t: `タイピングを${DAILY.typing}回`, sub: `${Math.min(ty, DAILY.typing)} / ${DAILY.typing} 回`, href: '#typing', done: ty >= DAILY.typing}
   ];
 }
