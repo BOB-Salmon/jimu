@@ -5241,7 +5241,7 @@ const WORK_KEYS = () => { const ks = []; MODS.forEach(m => m.sections.forEach(s 
 
 /* ===== 早送り防止（入社後版）：読む時間・ワーク・テストの順番 ===== */
 const QUIZ_N = 10;
-const needSec = x => Math.max(20, Math.min(150, Math.round(x.b.replace(/<[^>]+>/g, '').length / 8)));
+const needSec = x => Math.max(30, Math.min(240, Math.round(x.b.replace(/<[^>]+>/g, '').length / 5)));
 let gateTimer = null;
 function gateRead(m) {
   clearInterval(gateTimer);
@@ -5258,10 +5258,10 @@ function gateRead(m) {
       const active = add && !document.hidden && Date.now() - lastAct < IDLE_MS && vis.has('s' + i);
       if (active) { me.rt[k] = (me.rt[k] || 0) + 1; tDirty = true; }
       const left = needSec(x) - (me.rt[k] || 0);
-      const tas = $$('#s' + i + ' .work textarea'), empty = tas.filter(t => t.value.trim().length < 10).length;
+      const tas = $$('#s' + i + ' .work textarea'), empty = tas.filter(t => t.value.trim().length < 30).length;
       let lab = '';
       if (left > 0) lab = `読んでいます…　あと ${left} 秒`;
-      else if (empty) lab = `ワークを書くと押せます（あと ${empty} つ）`;
+      else if (empty) lab = `ワークを30字以上書くと押せます（あと ${empty} つ）`;
       b.classList.toggle('lock', !!lab);
       b.textContent = lab || '理解した　+10 XP';
     });
