@@ -3463,11 +3463,13 @@ function viewSim() {
   </div></section>
   <section class="wrap xlwrap">
     ${[2, 3].map(d => `<h2 class="sec">${d}日目 <small>${d === 2 ? '電話応対' : '来客・訪問・上司とのやりとり'}</small></h2>
-      <div class="xlgrid">${SIM.filter(s => s.day === d).map(s => { const st = (me.sim || {})[s.id] || {}; return `<a class="xlcard ${st.done ? 'done' : ''}" href="#sim-${s.id}"><span class="xln num">${SIM.indexOf(s) + 1}</span><span class="xlt"><b>${esc(s.title)}</b><small>${s.turns.length}往復${st.tries ? `　・　最高 ${st.best}点（${st.tries}回）` : ''}</small></span><span class="chip ${st.done ? 'done' : st.tries ? 'doing' : ''}">${st.done ? '合格' : st.tries ? '練習中' : '未挑戦'}</span></a>`; }).join('')}</div>`).join('')}
+      <div class="xlgrid">${SIM.filter(s => s.day === d).map(s => { const st = (me.sim || {})[s.id] || {}; if (unitLocked(s)) return `<div class="xlcard lockd"><span class="xln num">${SIM.indexOf(s) + 1}</span><span class="xlt"><b>${esc(s.title)}</b><small>${s.day}日目（${CONFIG.DAYS[s.day - 1].slice(5).replace('-', '/')}）に開きます</small></span><span class="chip">準備中</span></div>`;
+        return `<a class="xlcard ${st.done ? 'done' : ''}" href="#sim-${s.id}"><span class="xln num">${SIM.indexOf(s) + 1}</span><span class="xlt"><b>${esc(s.title)}</b><small>${s.turns.length}往復${st.tries ? `　・　最高 ${st.best}点（${st.tries}回）` : ''}</small></span><span class="chip ${st.done ? 'done' : st.tries ? 'doing' : ''}">${st.done ? '合格' : st.tries ? '練習中' : '未挑戦'}</span></a>`; }).join('')}</div>`).join('')}
   </section>`;
 }
 function viewSimRun(id) {
   const sc = SIM.find(s => s.id === id); if (!sc) { location.hash = '#sim'; return; }
+  if (unitLocked(sc)) { location.hash = '#sim'; return; }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let ti = 0; const answers = [];
   const speak = txt => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.replace(/（[^）]*）/g, '')); u.lang = 'ja-JP'; u.rate = 1.05; speechSynthesis.speak(u); } catch (e) {} };
@@ -3799,7 +3801,7 @@ const CONFIG = {
   PASS: 80,
   HOURS: 24,          /* 入社後版: 研修時間のゴール（時間） */
   DAY_HOURS: 8,       /* 入社後版: 1日の研修時間 */
-  DAYS: [],           /* 入社後版: 研修日（例 ['2027-04-06','2027-04-07','2027-04-08']）。空なら受講者ごとに学習した日を1日目・2日目…と数える */
+  DAYS: ['2026-12-25', '2026-12-28', '2026-12-29'],  /* 入社後版: 研修日（例 ['2027-04-06','2027-04-07','2027-04-08']）。空なら受講者ごとに学習した日を1日目・2日目…と数える */
   GAS_URL: '',
   EXCEL_URL: 'https://bob-salmon.github.io/excel-training/'
 };
@@ -4448,6 +4450,7 @@ function viewCert() {
 
 /* ===== 教材 ===== */
 function viewModule(m) {
+  if (ONB && unitLocked(m)) { app.innerHTML = `<section class="hero mod"><div class="wrap"><a class="crumb" href="#home">← ホーム</a><h1>${esc(m.name)}</h1><p class="lead">この単元は ${m.day}日目（${CONFIG.DAYS[m.day - 1].slice(5).replace('-', '/')}）に開きます。今日は、まだ終わっていない単元・応対シミュレーション・Excel実技・タイピングに取り組みましょう。</p><div class="row"><a class="btn" href="#sim">応対シミュレーションへ</a><a class="btn ghost" href="#home">ホームへ</a></div></div></section>`; return; }
   const s = modStat(me, m), idx = MODS.indexOf(m), prev = MODS[idx - 1], nxt = MODS[idx + 1];
   app.innerHTML = `
   <section class="hero mod">
@@ -5343,7 +5346,7 @@ function planRows(r, link = true) {
     const tag = link ? 'a' : 'div';
     return `<${tag} class="prow ${done ? 'done' : ''}" ${link ? `href="${it.href}"` : ''}>
       <span class="cic">${it.mod ? icon(it.id) : it.id === 'xl' ? icon('excel') : it.id === 'sim' ? icon('phone') : it.id === 'final' ? TASK_IC.cert : TASK_IC[it.id === 'typing' ? 'ty' : 'rv']}</span>
-      <span class="pname"><b>${esc(it.name)}</b><small>${st ? (done ? `修了・最高 ${st.best}点` : st.tries ? `テスト最高 ${st.best}点` : `教材 ${st.read}/${st.total}`) : it.id === 'xl' ? `クリア ${xlDone(r)} / ${XL.length} 課題` : it.id === 'sim' ? `合格 ${simDone(r)} / ${SIM.length} 場面` : it.id === 'final' ? ((r.final || {}).passedAt ? `修了テスト合格（${r.final.best}点）` : (r.day1 || {}).tries ? `総合演習 ${r.day1.best}点` : '応用編のあとに挑戦') : it.id === 'review' ? `まちがえたまま ${Object.values(r.qs || {}).filter(q => q.n && !q.l).length} 問` : (r.typing || []).length ? `最高 ${Math.max(...r.typing.map(t => t.kpm))} 打/分` : '未挑戦'}</small></span>
+      <span class="pname"><b>${esc(it.name)}</b><small>${st && unitLocked(it.mod) ? `${it.mod.day}日目（${CONFIG.DAYS[it.mod.day - 1].slice(5).replace('-', '/')}）に開きます` : st ? (done ? `修了・最高 ${st.best}点` : st.tries ? `テスト最高 ${st.best}点` : `教材 ${st.read}/${st.total}`) : it.id === 'xl' ? `クリア ${xlDone(r)} / ${XL.length} 課題` : it.id === 'sim' ? `合格 ${simDone(r)} / ${SIM.length} 場面` : it.id === 'final' ? ((r.final || {}).passedAt ? `修了テスト合格（${r.final.best}点）` : (r.day1 || {}).tries ? `総合演習 ${r.day1.best}点` : '応用編のあとに挑戦') : it.id === 'review' ? `まちがえたまま ${Object.values(r.qs || {}).filter(q => q.n && !q.l).length} 問` : (r.typing || []).length ? `最高 ${Math.max(...r.typing.map(t => t.kpm))} 打/分` : '未挑戦'}</small></span>
       <span class="ptrack" style="--w:${(it.h / maxH * 100).toFixed(1)}%"><i style="width:${pct.toFixed(1)}%"></i></span>
       <span class="phrs"><b class="num">${act < 60 ? Math.round(act) + '分' : fmtH(act) + '時間'}</b> / ${it.h}時間</span>
       ${done ? '<span class="stamp sm">修了</span>' : '<span></span>'}
@@ -5379,13 +5382,13 @@ function dayTasks(r, di) {
   const reads = Object.values(r.read || {}).filter(on).length, unread = MODS.reduce((a, m) => a + m.sections.filter((_, i) => !(r.read || {})[m.id + '-' + i]).length, 0);
   const ans = date ? (r.ans || {})[date] || 0 : 0, ty = (r.typing || []).filter(x => on(x.at)).length;
   const nR = Math.max(1, Math.min(DAILY.read, reads + unread));
-  const nextMod = (MODS.find(m => !modStat(r, m).passed) || MODS[0]).id;
+  const nextMod = (MODS.find(m => !modStat(r, m).passed && !unitLocked(m)) || MODS[0]).id;
   const wrong = Object.values(r.qs || {}).filter(q => q.n && !q.l).length;
   return [
     unread === 0 ? {t: '教材はすべて読み終えました', sub: '全項目 読了', href: '#review', done: true}
       : {t: `教材を${nR}項目読む`, sub: `${Math.min(reads, nR)} / ${nR} 項目`, href: '#m-' + nextMod, done: reads >= nR},
     {t: `テストか復習で${DAILY.answer}問解く`, sub: `${Math.min(ans, DAILY.answer)} / ${DAILY.answer} 問`, href: wrong ? '#review' : '#m-' + nextMod, done: ans >= DAILY.answer},
-    (() => { const sd = SIM.filter(t => on(((r.sim || {})[t.id] || {}).done)).length, sleft = SIM.filter(t => !((r.sim || {})[t.id] || {}).done).length, nS = Math.max(1, Math.min(DAILY.sim, sd + sleft)), nt = SIM.find(t => !((r.sim || {})[t.id] || {}).done);
+    (() => { const sd = SIM.filter(t => on(((r.sim || {})[t.id] || {}).done)).length, sleft = SIM.filter(t => !((r.sim || {})[t.id] || {}).done && !unitLocked(t)).length, nS = Math.max(1, Math.min(DAILY.sim, sd + sleft)), nt = SIM.find(t => !((r.sim || {})[t.id] || {}).done && !unitLocked(t));
       return sleft === 0 && sd === 0 ? {t: '応対シミュレーションは全場面合格', sub: '', href: '#sim', done: true} : {t: `シミュレーションを${nS}場面合格`, sub: `${Math.min(sd, nS)} / ${nS} 場面`, href: nt ? '#sim-' + nt.id : '#sim', done: sd >= nS || sleft === 0 && sd > 0}; })(),
     (() => { const xd = XL.filter(t => on(((r.xl || {})[t.id] || {}).done)).length, xleft = XL.filter(t => !((r.xl || {})[t.id] || {}).done).length, nX = Math.max(1, Math.min(DAILY.xl, xd + xleft)), nt = XL.find(t => !((r.xl || {})[t.id] || {}).done);
       return xleft === 0 && xd === 0 ? {t: 'Excel実技はすべてクリア済み', sub: `${XL.length} / ${XL.length} 課題`, href: '#xl', done: true} : {t: `Excel実技を${nX}課題クリア`, sub: `${Math.min(xd, nX)} / ${nX} 課題`, href: nt ? '#xl-' + nt.id : '#xl', done: xd >= nX || xleft === 0 && xd > 0}; })(),
@@ -5440,7 +5443,7 @@ function viewLoginOnb(srv, canResume) {
 function viewHomeOnb() {
   const p = progress(me), c = ctxOf(me), lv = levelOf(calcXP(me)), streak = streakOf(me);
   const mins = c.mins, left = Math.max(0, CONFIG.HOURS * 60 - mins);
-  const next = MODS.find(m => !modStat(me, m).passed);
+  const next = MODS.find(m => !modStat(me, m).passed && !unitLocked(m));
   const d = today(), rep = (me.reports || {})[d], fb = (me.feedback || {})[d];
   const newFb = Object.keys(me.feedback || {}).filter(k => me.feedback[k] && me.feedback[k].text && !(me.fbSeen || []).includes(k));
   const ty = me.typing, best = c.best;
@@ -5691,6 +5694,9 @@ function gateQuiz(m) {
   else b.textContent = st.passed ? 'もう一度挑戦する' : 'テストに挑戦する';
 }
 
+/* 日付で開く単元（CONFIG.DAYS が設定されているとき、その日より前は開かない） */
+function unitLocked(m) { return !!(ONB && m && m.day && CONFIG.DAYS && CONFIG.DAYS[m.day - 1] && today() < CONFIG.DAYS[m.day - 1]); }
+
 /* ===== 起動 ===== */
 route();
 syncMe();
@@ -5914,6 +5920,7 @@ a.prow:hover{border-color:var(--brand2);box-shadow:0 8px 20px -14px rgba(20,42,7
 .d1o.best{border-color:var(--brand);background:var(--ok)}.d1o.okk{border-color:var(--gold);background:light-dark(#fff7e0,#3a3015)}.d1o.bad{border-color:var(--warn);background:var(--bad)}
 .mission .mlist{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
 .xlweb{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:grid;gap:6px}.xlweb>span{font-size:14px;color:var(--mute)}.xlweb>b{color:var(--brandink)}
+.xlcard.lockd{opacity:.55;background:var(--panel2)}
 </style>
 </body>
 </html>
