@@ -5255,13 +5255,9 @@ function gateRead(m) {
     m.sections.forEach((x, i) => {
       const k = m.id + '-' + i, b = $(`.readbtn[data-k="${k}"]`); if (!b) return;
       if (me.read[k]) { b.classList.remove('lock'); return; }
-      const active = add && !document.hidden && Date.now() - lastAct < IDLE_MS && vis.has('s' + i);
-      if (active) { me.rt[k] = (me.rt[k] || 0) + 1; tDirty = true; }
-      const left = needSec(x) - (me.rt[k] || 0);
       const tas = $$('#s' + i + ' .work textarea'), empty = tas.filter(t => t.value.trim().length < 30).length;
       let lab = '';
-      if (left > 0) lab = `読んでいます…　あと ${left} 秒`;
-      else if (empty) lab = `ワークを30字以上書くと押せます（あと ${empty} つ）`;
+      if (empty) lab = `ワークを30字以上書くと押せます（あと ${empty} つ）`;
       b.classList.toggle('lock', !!lab);
       b.textContent = lab || '理解した　+10 XP';
     });
